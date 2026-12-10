@@ -2,7 +2,7 @@
 
 **▶ [La page du jeu](https://soaresden.github.io/ZeldaGullsOfLife/)**
 
-# The Legend of Zelda: Gulls of Life
+# The Legend of Zelda: Gulls of Life (Rando Fork)
 
 *La Ballade de la Mouette* : la suite de **Link's Awakening**, en ROM hack
 Game Boy Color.
