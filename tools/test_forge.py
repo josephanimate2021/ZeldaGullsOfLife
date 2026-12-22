@@ -122,6 +122,7 @@ for _ in range(4):
     g.text_through()
 g.w(200)
 check(not g.enemies(ENEMY_SHADOW_HAG), 'la Suie est battue')
+g.route((4, 6), (6, 6))     # (Link peut être au-dessus du coffre : en faire le tour)
 check(g.open_chest(5, 7), 'le coffre apparaît : la Canne des Songes')
 check(obtained(TREASURE_CANE), 'la Canne des Songes')
 shoot('f03_canne', 'La Canne des Songes')
@@ -185,6 +186,7 @@ for _ in range(10):
     g.text_through()
     g.w(30)
 check(bool(g.enemies(ENEMY_SMOG)), 'Grisaille est là')
+life = g.m[MAX_HEALTH]
 for _ in range(12):
     full_life()
     g.clear_enemies()
@@ -197,6 +199,16 @@ g.w(200)
 shoot('f08_essence', "L'essence")
 check(any(g.m[h * 256 + 0x40] and g.m[h * 256 + 0x41] == INTERAC_ESSENCE for h in range(0xd2, 0xe0)),
       "l'essence apparaît")
+hearts = [h * 256 for h in range(0xd0, 0xe0) if g.m[h * 256 + 0x40] and g.m[h * 256 + 0x41] == 0x60]
+check(bool(hearts) or g.m[MAX_HEALTH] == life + 4, 'le réceptacle de cœur')   # (Link est parfois déjà dessus)
+for h in hearts:
+    print('      en (%d, %d), Link en %s' % (g.m[h + 0x4b], g.m[h + 0x4d], g.link()))
+    g.goto(g.m[h + 0x4b], None)
+    g.goto(None, g.m[h + 0x4d])
+    g.w(60)
+    g.text_through()
+check(g.m[MAX_HEALTH] == life + 4, 'un cœur de plus (%d -> %d)' % (life, g.m[MAX_HEALTH]))
+shoot('f08b_coeur', 'Le réceptacle de cœur')
 for _ in range(8):
     if g.where() != (4, 0xbf):
         break

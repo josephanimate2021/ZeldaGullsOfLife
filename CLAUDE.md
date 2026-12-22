@@ -1223,7 +1223,7 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 
 ## Retours de Denis (28-29 octobre 2026) : « fais tout »
 - Les îles sont voisines sur la carte d'Ages : par un bord, on passait dans l'île d'à côté (et le
-  Songe gardait les dessins de l'île d'avant : 0:17, 0:27, 0:35, 0:36 « buggés »). bank1.s refuse
+  Songe gardait les dessins de l'île d'avant : 0:17, 0:27, 0:35, 0:36 « buggés » : la vraie cause est plus bas, « Repasse complète »). bank1.s refuse
   le changement d'écran vers une autre île (balladeIslands.blockedCrossing ; la table « salle -> île »
   : tools/make_islands.py, d'après story/salles/ile_*.txt).
 - tools/check_edges.py compte aussi les rochers qu'on soulève (c0-c4), la terre qu'on creuse (cb cc
@@ -1274,3 +1274,44 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   Ballade de la Mouette est complète ! » (balladeFin.towerEnding), le bit 7 de wEssencesObtained (la
   8e essence d'Ages, TX_0908) ; objectLoading.s le donne aux parties déjà finies. Ce qui vérifie les
   sept couplets masque avec $7f (la porte de la tour) ou plafonne à 7 (la Fosse).
+
+## Repasse complète (22 décembre 2026)
+- Toutes les salles photographiées dans le jeu et comparées : presque toutes les anomalies venaient de
+  tables d'Ages rangées par numéro de salle, encore actives sur les nôtres (roomSpecificTileChanges.s,
+  singleTileChanges.s, roomSpecificCode.s, mapTransitionGroupNData dans bank1.s). tools/check_ages.py
+  les croise avec story/salles/*.txt (lancé par build.sh, qui s'arrête s'il en trouve) ; --fix les met
+  en commentaire. Réutiliser un numéro de salle : le lancer.
+- Le Songe de la Lagune (0:16-0:37) : loadTilesetData.s chargeait la disposition des Hauteurs de Nuun
+  (wRoomPack $7f, sans compagnon) ; court-circuité. Le Songe des Échos (0:70-72) : la forêt embrouillée
+  d'Ages (ForestScrambler) envoyait Link ailleurs. Le bateau pirate d'Ages (updatePirateShip) est coupé.
+- Pancarte sans texte : le jeu affichait TX_0901, devenu le nom du premier couplet ; maintenant TX_2e08
+  (« Le sel a effacé les lettres. »). Une pancarte (brique f2) = une ligne dans signText.s, groupe 1 ET
+  groupe 0 (le Songe la recopie). Textes : reprendre un TX_2eXX d'Ages inutilisé (make_text n'en crée pas).
+- Un texte recharge la palette 1 du décor (PALH_0e) et fige les objets : la visière du REX était verte
+  et bleue à la manche 1. balladeTerrier.s @showDanseText la remet après chaque annonce.
+- Dix sprites par ligne : deux moulins (1:66) et deux villageois à la même hauteur effaçaient la moitié
+  d'un moulin ; les villageois sont dessous (lignes 4).
+- Tester AUSSI avec la barre en bas (la version de Denis) : python tools/options.py ROM hud=bas SORTIE, puis
+  ROM=SORTIE. Le jeu ne ralentit pas et ne perd pas d'appui, mais PyBoy s'arrête à un autre moment de
+  l'image : debug_menu.Memory lit toujours $d000-$dfff dans la banque 1, et les gestes du robot gardent
+  quelques images de marge (appui de 4 images, saut avant le bord, un cran de Lance-Graines = 11 images).
+  test_hud compare les deux barres lui-même : il lui faut la ROM barre en haut.
+- La danse, barre en bas : une flèche naît derrière la barre et n'est montrée qu'au-dessus (danseArrow).
+
+## L'aventure d'une traite (22 décembre 2026)
+- python tools/aventure.py DOSSIER [ETAPE] (ROM=...) : les tests des îles et des donjons à la suite, dans UNE
+  SEULE partie commencée à l'écran titre (~2 min). Rien n'est donné par le menu de test : à chaque étape,
+  les objets et les drapeaux de la partie sont comparés à ceux du menu (« manque » = l'histoire ne le donne
+  pas). À lancer après tout changement de l'histoire, des objets ou des drapeaux. Les ennemis et les boss
+  sont toujours battus par triche, Link est téléporté entre les îles, la Master Sword est écrite à la fin.
+- Trouvé grâce à elle (les tests seuls passaient, le menu de test donnait tout) :
+  - le Sablier n'était plus donné par la Lune depuis le 24/10 : bossSupplies inséré au milieu de
+    giveTreasureAboveLink, qui tombait dans la fonction d'après. Ne jamais insérer de code entre une fonction
+    sans ret et la suivante ;
+  - une partie où la salle de la Lune est déjà faite sans Sablier le reçoit en revenant en 5:c1 ;
+  - 5:c1 : prisonnier avec moins de 4 graines de feu, partie perdue ; la sacoche se remplit à zéro ;
+  - le cache-cache de Tic et Tac : var31 = pressedAButton, les jumeaux se trouvaient tout seuls (var34).
+- tools/test_gardes.py : les étages gardés de la Tour avec leurs VRAIS gardes ; il cherche un chemin dans le
+  jeu, et mesure pour chaque arrivée le temps avant d'être vu sans bouger (une seconde au moins). Au 1F,
+  le garde voyait Link dès son arrivée par l'escalier ; les rondes de 5:c0, c5, c8 et ca commencent de dos.
+- Les jarres des maisons de Mabe prennent la palette 2 du décor telle quelle : le plancher autour d'elles.
