@@ -602,43 +602,39 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   voir si tu te souviens de Cocolint... » est sans musique), puis celle de l'auberge revient.
 - Test : python tools/test_quiz.py DOSSIER (une erreur, puis tout juste : le bisou).
 
-## Ghost Babel au 4F de la Tour (idée de Denis, Metal Gear Solid: Ghost Babel)
-- 5:c8 (l'arrivée du 4F) : deux Veilleurs (ENEMY_AMBI_GUARD, rondes déjà écrites : $11 la ligne 5,
-  celle de la porte, depuis $58 $28 ; $13 la colonne 12, depuis $18 $c8 ; rien sur leur chemin).
-  La banque 0e (leur code) n'a presque plus de place (~100 octets) : ambiGuard.s ne gagne que le
-  donjon 8 dans la règle « vu : on se réveille à l'entrée de la salle » ; le reste est dans
-  INTERAC_BALLADE_OBJECT $38 (ghostVeil) : palette 6 des sprites = PALH_FANTOME ($dd, blanc
-  bleuté), ils scintillent (cachés une image sur quatre), et à leur état $0f (le « ! ») Marine crie
-  « Link? Link?! LIIINK! » (TX_5aec, comme « Snake? Snake?! SNAAAKE! »). Arrivée : TX_5aed
-  (« Passe dans leur dos... Comme un serpent ! »).
-- L'écran de Ghost Babel (2026-10-23) : le contrôleur ($05) met wBalladeGhostHud ($c598) à 1 et
-  crée « NO ITEM » ($23, invisible). wBalladeGhostHud : la barre d'état en bas (vblankBody,
-  balladeHudBas.s, comme l'option), balladeGhostInventoryB / A (banque 0) rendent 0 à la barre
-  (bank2.s, loadEquippedItemGfx et drawItemTilesOnStatusBar), checkUseItems (parentItemUsage.s)
-  ne lance aucun objet. « NO ITEM » : une fois la barre redessinée cases vides (wBItemTreasure =
-  wAItemTreasure = $ff), son dessin dans w4ItemIconGfx, les attributs des icônes ($08, décalage 8),
-  la priorité du décor retirée sur les cases (w4StatusBarAttributeMap +$01-02, +$06-07, deux lignes),
-  puis UNCMP_GFXH_02. Piège : les objets passent AVANT updateStatusBar ; une demande de rafraîchir
-  faite pendant l'arrivée se perd (« NO ITEM » la redemande tant que les cases ne sont pas vides).
-  En quittant la salle (objectLoading.s) : wBalladeGhostHud à 0, la barre se redessine.
-- Les 13 emplacements d'objets (interactions $d3-$df) sont tous pris dans cette salle.
-- Test : test_tour.py (les fantômes, vu, le réveil à l'escalier ; puis ils sont retirés).
-- Le labyrinthe (Denis, 28/10 : « plus difficile, un labyrinthe où les gardes vont et viennent et
-  on doit se déporter pour les éviter ») : 5:c8 en piliers (1d, story/salles/tour.txt) ; de
-  l'arrivée (lignes 8-9), le passage de la colonne 7 mène au couloir du milieu (ligne 5, la porte
-  au bout) ; deux passages (colonnes 4 et 8) vers le couloir du nord, la descente de l'est (colonne
-  13) ; des niches (6,3) (6,11) (2,1). Trois fantômes font la navette : rondes $15 (le nord), $16 (le
-  milieu, ouest, plus vite), $17 (le milieu, est, devant la porte) (ambiGuard.s). Ils voient par une
-  sonde (PART_DETECTION_HELPER) que les murs arrêtent. Les deux boîtes sont à l'arrivée (une boîte
-  posée boucherait un couloir d'une case).
-- Plus de « NO ITEM » ni de radar (Denis : « oublie l'inventaire... le radar est mal fait ») : le
-  contrôleur ne crée plus que le regard ; noItem / radar / radarDot et wBalladeGhostHud restent dans
+## Le 4F de la Tour : l'étage dans le noir (idée de Denis, 26/12/2026)
+- « Annuler le passage Metal Gear et penser à quelque chose de plus original : un étage complet dans
+  le noir, juste une petite lumière qui n'éclaire que 2 cases autour de nous ». 5:c8, c9, ca
+  (story/salles/tour.txt) ; code/ages/balladeDark.s (sa section), INTERAC_BALLADE_CREUSE $29.
+- Le noir : rien ne change dans wRoomLayout ni les collisions. roomDrawn (appelé par
+  roomGfxChanges.s juste après la génération de w3VramTiles) peint la salle en noir sauf autour de
+  l'arrivée ; le contrôleur compare chaque case à ce que montre w3VramTiles et redessine les
+  différences (tilesets.balladeDrawCell, 4 cases par image) : il se répare tout seul (coffre ouvert,
+  volet, texte). La tuile noire $02 a la priorité sur les objets ($85) : ce qui est dans le noir est
+  caché au pixel près. Vitesse : ne vérifier les cases autour de Link que quand il change de case,
+  2 cases du reste par image (tout vérifier à chaque image perdait 40 % des images).
+- Les ennemis dans le noir : deux yeux (darkEyesGfx, tuile $39 banque 1, libre dans ce décor), qui
+  clignotent ; le menu efface leur tuile : bank2.s la remet en se refermant (balladeDark.eyesOnExitMenu).
+- 5:c8 : un labyrinthe, trois torches (elles éclairent leur coin) ; la 3e derrière deux trous (une
+  graine de feu, un saut ou le tour par le nord) ; les trois : la porte de l'est, pour de bon
+  (drapeau $80, singleTileChanges.s) ; un coffre de rubis. 5:c9 : une graine de feu tirée ligne 2
+  montre l'autre bord du gouffre. 5:ca : le coffre de l'épée ; elle reprise (ROOMFLAG_ITEM), la
+  lumière grandit, les ennemis se dissipent, tout l'étage reste éclairé (isDark).
+- Les gouffres de la Tour ($f4 du décor 39) sont violet sombre (make_songe.py, PATCHES) : noirs, on
+  ne les distinguait pas de l'ombre.
+- Tests : tools/test_noir.py (en détail), tools/etage_noir.py (le parcours, partagé avec
+  test_prison.py).
+
+## Les gardes et la boîte en carton (Ghost Babel ; Link prisonnier dans la Tour)
+- Il n'y en a plus au 4F. La boîte (CREUSE $04) reste au cachot (5:a0) et au 2F (5:c2) ; le regard
+  des gardes : CREUSE $05-$07 (code/ages/balladeGhost.s) ; leurs rondes : ambiGuard.s ; palette 6 des
+  sprites = PALH_FANTOME ($dd), ils scintillent, et vu, Marine crie (INTERAC_BALLADE_OBJECT $38).
+- Plus de « NO ITEM » ni de radar (Denis) : noItem / radar / radarDot et wBalladeGhostHud restent dans
   le code, inutilisés.
-- Vu par deux fantômes à la fois : le 1er réveille Link (ambiGuard_balladeWakeLink débloque tout),
-  le 2e a rebloqué wMenuDisabled ($80) juste avant le rechargement de la salle : le menu et les
-  escaliers restaient bloqués. Le contrôleur ($05) remet wMenuDisabled, wDisabledObjects et
-  wDisableScreenTransitions à 0 en arrivant (test_tour le voyait : l'escalier du 5F). Le test ne
-  traverse pas le labyrinthe (il retire les fantômes) : à jouer.
+- Vu par deux gardes à la fois : le 1er débloque tout, le 2e a rebloqué wMenuDisabled ($80) juste avant
+  le rechargement de la salle. Le contrôleur ($05) remet wMenuDisabled, wDisabledObjects et
+  wDisableScreenTransitions à 0 en arrivant.
+- Tests : tools/test_ghost.py (la boîte, au 2F), tools/test_gardes.py (chaque ronde est passable).
 
 ## Les photos de Cocolint (idée de Denis : le flashback des photos de LADX avec Marine)
 - Les VRAIES photos de l'album de Link's Awakening DX où il y a Marine : la chute sur Link, Tarkin
@@ -1120,9 +1116,11 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   blessure en Dur. Tests : tools/test_creuse.py (le démineur, les coffres), test_mamono.py,
   test_lynels.py.
 - La progression (29/10, Denis : « l'écran comme les secrets d'Ages ») : menu, 3e page, B ->
-  CUTSCENE_BALLADE_PROGRESS ($24, cutscenes/generique.s, progress) : un écran noir, le titre en or,
-  six lignes (le nombre / son maximum) et le total ; A, B ou Start : retour en place (une
-  téléportation, comme les photos). balladeTracker.s compte et met les nombres dans wTmpcbb6-cbbc ;
+  MENU_BALLADE_PROGRESS ($0b, un vrai menu : cutscenes/generique.s, progress) : un écran noir, le titre
+  en or, six lignes (le nombre / son maximum) et le total ; A, B ou Start : retour au jeu, comme de
+  l'inventaire. **Jamais une téléportation sur place pour refermer un écran** : elle recharge la salle ;
+  pendant un mini-boss, les portes sont déjà fermées, le combat attend qu'elles se ferment et Link reste
+  figé pour toujours. balladeTracker.s compte et garde les nombres dans son objet (var30-36, adresse : wcbaa+1) ;
   les libellés : tools/make_credits.py (PROGRESS, progressMapFr / En ; les mêmes tuiles que le
   générique) ; drawNumber écrit les chiffres (l'écran éteint). Pendant une cinématique, lire
   wKeysJustPressed (wGameKeysJustPressed ne bouge pas). Test : tools/test_progression.py.
@@ -1315,3 +1313,68 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   jeu, et mesure pour chaque arrivée le temps avant d'être vu sans bouger (une seconde au moins). Au 1F,
   le garde voyait Link dès son arrivée par l'escalier ; les rondes de 5:c0, c5, c8 et ca commencent de dos.
 - Les jarres des maisons de Mabe prennent la palette 2 du décor telle quelle : le plancher autour d'elles.
+
+## Retours de josephanimate2021 (25 décembre 2026)
+- Le drapeau $01 d'une salle dehors (ROOMFLAG_LAYOUTSWAP) la remplaçait par celle deux groupes plus loin : la
+  chanteuse s'en servait (1:b3 -> 3:b3, coincé sous l'eau). Elle utilise $04 ; l'échange est retiré
+  (loadTilesetData.s, roomInitialization.s) : les groupes 2 et 3 sont nos maisons.
+- La tuile $04 de la barre d'état est le RUBIS, pas une case vide (c'est $00) : on voyait trois rubis.
+- drawHeartDisplay : 16 cœurs dessinés au plus (à 21, il effaçait w4PaletteData : cœurs noirs).
+- Test : tools/test_retours.py.
+
+## Le réveil du noctambule : jamais dans un mur (26/12/2026)
+- Le Songe et le Réel n'ont pas les mêmes murs : dans 33 cases (0:0a, 0:28, 0:42, 0:60, 0:8a, 0:b2)
+  Link se réveillait dans un rocher, coincé pour de bon. switchDream met wBalladeWake ($c5bd) ;
+  objectLoading.s appelle balladeMarine.wakeSpot (Link est déjà posé) : la case libre la plus proche.
+- Test : tools/test_reveil.py (toutes les cases du Songe qui sont un mur ou de l'eau dans le Réel).
+
+## Énigmes et ennemis ajoutés (26/12/2026)
+- Le reflet (5:3a), code/ages/balladePuzzles.s `pattern` (INTERAC_BALLADE_CREUSE $2a : Y = la case
+  courte du coffre, X = le numéro dans @patterns) : le coffre apparaît quand chaque bloc est à sa place.
+- Des objets d'Ages réemployés : le cube qui roule (4:3b, INTERAC $19 + $21 $03/$12), les dalles d'un
+  seul trait (4:b2, $25 + $21 $11), le bouton et le diamant du Grappin-Écho (5:7c, $21 $17).
+- Un bloc ou un cube ne se pousse pas dans l'ouverture d'une porte (interactableTiles.s
+  checkTileAfterNext, coloredCube.s) : il bouchait la sortie.
+- Pots de secours : $2b (bombes) et $2c (graines de feu), posés sur un pot ou un buisson, en donnent
+  TOUJOURS quand on le casse. **Toute salle dont l'énigme exige une bombe ou une graine en a deux.**
+- La phrase d'arrivée de Marine (balladeObjects arrivalTalk) : valeur $fe = un texte du groupe $5b.
+  Son drapeau de salle est $80 dans les salles de @otherFlagRooms. tools/check_flags.py (à chaque
+  construction) refuse que deux objets d'une salle se partagent un drapeau.
+- La Cape : le bouton gardé appuyé la déclenche au bon moment (marge de 16 images) ; rappuyer n'en
+  laisse que 10. Les textes disent donc de garder le bouton.
+- Tests : tools/test_enigmes.py, test_pots.py, test_drapeaux.py.
+- Un robot qui efface un ennemi doit vider ses 64 octets (sinon l'ennemi suivant hérite de ses restes) ;
+  un saut se règle sur la position lue en mémoire, pas sur un nombre d'images.
+- **Petites clés** : `tools/check_keys.py` (lancé par build.sh) essaie tous les ordres d'ouverture des portes dans chaque donjon ; il échoue si un ordre bloque ou si une clé ne sert à rien. Un bloc à serrure (`$1e`) compte comme une porte : l'ajouter à `LOCKS`. Seuls les coffres **commentés** de chestData.s sont les nôtres.
+- **Carte des donjons** : la boussole montre aussi les coffres qui n'apparaissent qu'après une énigme (make_rooms.py, `our_chests`) ; la tête du boss est à son vrai étage (bank2.s, `dungeonMapSymbolPositions`) ; la Fosse de Bulle a son nom (make_blurbs.py). Ajouter un header graphique = agrandir aussi `NUM_GFX_HEADERS`.
+
+## Sauver, portes oubliées et le singe (26/12/2026)
+- **Portes d'Ages oubliées** : `tools/check_warps.py` (lancé par build.sh) refuse une ligne de
+  warpSources.s qui mène d'une de nos salles vers une salle qui n'est pas à nous (0:5b -> 5:be) ;
+  `--fix` les met en commentaire, `--liste` les montre.
+- Le point de retour (sauver, mourir) : la correction d'Ages pour sa boutique (bank1.s) déplaçait
+  Link en 1:58 et 3:fe ; retirée. Tests : tools/test_sauver.py (tous les points de retour),
+  tools/aventure.py --sauver (après chaque étape : sauver, quitter, reprendre, mourir).
+- L'auberge du Songe : si Link entre par la porte, Marine attend qu'il lui parle (tools/test_auberge.py).
+- **Le singe**, `tools/singe.py DOSSIER [graines] [images]` : il joue au hasard depuis les 48 moments du
+  menu de test et note les gels, les salles étrangères, les textes et les salles sans issue, avec une
+  capture et un état PyBoy. C'est lui qui a trouvé le blocage de l'écran de progression.
+- Une boîte de texte a 8 choix au plus et **pas de zéro après le 8e** : textbox.s s'arrête maintenant au 8e.
+- Un mini-boss d'Ages attend que la porte par où Link entre se referme : ne jamais téléporter Link dans
+  sa salle (menu de test : on part de la salle d'avant). Île 8, Fin : la fin du jeu (5:c7).
+- La scène de Zelda (5:c7) : si les textes s'affichent en haut (Link en bas de l'écran), elle est à côté
+  de Link, sinon devant ; Marine et elle ne sont jamais dans un mur.
+- **Le bavard**, `tools/bavard.py DOSSIER` : à chaque moment de l'histoire, dans chaque salle, il parle à
+  tout ce qui répond à A et essaie toutes les réponses (figé, sans fin, planté, muet) ; textes vus dans
+  DOSSIER/textes.txt. ETATS=dossier de tools/aventure.py : depuis la vraie partie.
+- Le sound test (5:ef) : les bruitages s'arrêtent à $d6 (SND_BALLADE_GULL) ; plus loin, soundPointers n'a
+  plus rien et le jeu plante. Un bruitage de plus = changer @range (easterJukebox) et tools/test_sons.py.
+- tools/test_ecran.py : ouvrir et fermer la carte et l'inventaire dans chaque salle, l'image doit revenir ;
+  tools/test_mort_jeux.py : mourir ou sauvegarder en plein mini-jeu, Link retrouve ses objets.
+- `LANGUE=en python tools/aventure.py DOSSIER` : toute l'histoire en anglais. Piège : pendant qu'un texte
+  anglais s'écrit, wTextIndex est le numéro du mot du dictionnaire, pas celui du texte.
+- Un test long s'arrête quand le PC se met en veille (nuit du 25 au 26/12 : de 3 h 05 à 9 h 20 environ).
+- **Un état de mini-jeu en mémoire ($c5xx) survit à la salle** : wBalladeVolleyState restait à 2 quand Link
+  s'endormait ou mourait en plein match ; au retour il était collé à la ligne, sans ballon. Remettre
+  l'état à zéro à l'entrée de la salle (volley, balladeFin.s). `INTERROMPRE=1 python tools/bavard.py` :
+  après chaque conversation, quitter la salle, revenir, et vérifier que Link bouge.
