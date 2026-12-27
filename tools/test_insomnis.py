@@ -1,10 +1,10 @@
 """Test du combat contre l'Insomnis, en haut de la Tour Sans-Nuit (5:cc), joué pour de vrai, depuis le menu
 de test caché (8. Boss) ; tools/test_rythme.py joue le même combat dans la salle de test.
 
-- l'épée passe sur A et l'objet qui y était prend sa place : aucun objet perdu (jusqu'à la v1.0, l'objet
-  de A était effacé), quel que soit le rangement ;
+- l'épée en main (A ou B) ne bouge pas ; rangée, elle vient sur A et l'objet qui y était prend sa place :
+  aucun objet perdu (jusqu'à la v1.0, l'objet de A était effacé), quel que soit le rangement ;
 - une vieille partie où un objet manque le retrouve en entrant, boss battu ou non ;
-- sans jouer, le combat attend ; les cinq niveaux joués juste, le coup de grâce, la porte de Ganon.
+- sans jouer, le combat attend (ce que voit le joueur : tools/test_regard.py) ; les cinq niveaux joués juste, le coup de grâce, la porte de Ganon.
 
 Usage : python tools/test_insomnis.py DOSSIER_CAPTURES   (ROM=chemin pour une autre ROM)
 """
@@ -48,7 +48,7 @@ def missing():
 
 def boss():
     for p in range(0xd000, 0xe000, 0x100):
-        if m[p + 0x40] and m[p + 0x41] == 0xea:
+        if m[p + 0x40] and m[p + 0x41] == 0xea and m[p + 0x42] == 0:     # (1, 2 : les notes)
             return p
 
 
@@ -93,8 +93,8 @@ for what, slots in (("l'épée déjà sur A", [SABLIER, SWORD]), ("l'épée sur 
     until(lambda: m[TEXT_ACTIVE], 400)
     g.w(10)
     after = [i for i in bag() if i]
-    check(sorted(after) == everything and bag()[1] == SWORD,
-          "%s : l'épée sur A, chaque objet une fois (%s)" % (what, ' '.join('%02x' % i for i in bag())))
+    check(sorted(after) == everything and (bag()[:2] == slots if SWORD in slots else bag()[1] == SWORD),
+          "%s : l'épée en main, chaque objet une fois (%s)" % (what, ' '.join('%02x' % i for i in bag())))
     if slots == [SWORD, SABLIER]:
         g.shot(os.path.join(OUT, 'i1_objets.png'))
 for beaten in (False, True):
@@ -118,11 +118,16 @@ check(until(lambda: boss() and m[boss() + 0x77], 900) and m[MUSIC] == 0x47, 'le 
 check(g.tile(0x50) == 0xb3, 'la porte de Ganon est murée')
 g.w(900)
 check(m[STAGE] == 1 and not m[0xcc8a], 'sans jouer : le combat attend, Link est libre')
-last, levels = [None], []
+last, levels, reading = [None], [], [0]
 
 
 def play():
     """Un coup d'épée sur chaque note (var30 : la note, var31-32 : le début du tour)."""
+    if m[TEXT_ACTIVE]:                  # (le premier tour est raté : la leçon de Marine attend A)
+        reading[0] += 1
+        if reading[0] % 60 == 59:
+            g.pb.button('a', 2)
+        return
     p = boss()
     if not p or not m[p + 0x77] or m[p + 0x44] != 1:
         return

@@ -6,8 +6,8 @@ Salle de test 4:4a. Les essais (les quatre premiers depuis le même moment) :
   1. on tape A n'importe comment (toutes les 8 images) : la chanson ne revient pas, pas de niveau ;
   2. on ne tape rien : seul le métronome, aucune note ;
   3. Denis : ses vrais coups (tapés sur tools/rythme.html le 16/10), rejoués dans le jeu ;
-  4. un joueur qui apprend : 1er tour raté (4 notes ratées, un coup dans le vide), puis 5 bons
-     tours -> les 5 niveaux (un instrument de plus à chaque fois, Marine encourage) -> Marine
+  4. un joueur qui apprend : 1er tour raté (4 notes ratées, un coup dans le vide), la leçon de
+     Marine, elle chante la phrase (un tour où rien n'est jugé), puis 5 bons tours -> les 5 niveaux (un instrument de plus à chaque fois, Marine encourage) -> Marine
      chante -> « RETOURNE D'OÙ TU VIENS ! » -> le boss meurt.
      Enregistré dans out/apercus/8-rythme_apercu.wav (pour qu'on écoute avant de pousser).
   5. le code secret de l'écran titre (Select tenu + Start), comme Denis le lancera : la partie
@@ -83,8 +83,9 @@ def swing(hold=2):
 
 def interaction():
     for page in range(0xd0, 0xe0):
-        if pb.memory[page * 256 + 0x40] and pb.memory[page * 256 + 0x41] == 0xea:
-            return page * 256
+        o = page * 256
+        if pb.memory[o + 0x40] and pb.memory[o + 0x41] == 0xea and not pb.memory[o + 0x42]:     # (1, 2 : les notes)
+            return o
     return None
 
 
@@ -147,8 +148,15 @@ def started():
 
 
 def wait_start():
-    """Attend que Marine ait parlé et que le morceau commence ; l'horloge continue part de là."""
-    ok = until(lambda: started() and clock() < 20, 900)
+    """Lit ce que dit Marine (A), jusqu'à ce que le morceau commence ; l'horloge continue part de là."""
+    ok = False
+    for i in range(1500):
+        ok = started() and clock() < 20
+        if ok:
+            break
+        if pb.memory[TEXT_ACTIVE] and i % 40 == 39:
+            pb.button('a', 2)
+        w()
     sync()
     return ok
 
@@ -201,7 +209,7 @@ print('   sa bulle reste %.1f s' % ((n + 40) / 60))
 check(n < 600 and not started(), 'sa bulle se ferme toute seule')
 check(wait_start(), 'le morceau commence quand elle a fini')
 check(pb.memory[MUSIC] == 0x47, 'niveau 1 : MUS_BALLADE_RYTHME ($47)')
-check(pb.memory[0xc689] == 5, "l'épée est sur A")
+check(5 in (pb.memory[0xc688], pb.memory[0xc689]), "l'épée est en main")
 c0 = clock()
 w(600)
 check(abs(clock() - c0 - 600) < 15, "horloge : %d pas en 600 images" % (clock() - c0))
@@ -267,6 +275,16 @@ check(not heard[0][2] & 0x11 and heard[17][2] & 0x11,
 shot('tour1')
 until(lambda: T["abs"] >= INTRO + LOOP + 4, LOOP)
 check(level() == 0 and pb.memory[MUSIC] == 0x47, '1er tour raté : on reste au niveau 1')
+check(pb.memory[TEXT_ACTIVE] and pb.memory[interaction() + 0x7f] == 1, '« Non non non ! » : la leçon attend qu\'on la lise')
+shot('lecon')
+check(wait_start(), 'elle a fini : le morceau reprend du début')
+check(pb.memory[interaction() + 0x7c] == 1, 'Marine chante la phrase')
+hits = pb.memory[HITS]
+heard = play(lambda r, i: None, 0, 1)
+check(all(n & 0x22 for _, _, n in heard) and pb.memory[HITS] == hits, 'toutes les notes sonnent, rien ne compte')
+check(until(lambda: pb.memory[TEXT_ACTIVE], 200) and pb.memory[interaction() + 0x7c] == 0, '« À toi ! »')
+shot('a_toi')
+until(lambda: T["abs"] >= INTRO + LOOP + 4, LOOP)
 for r in range(1, 6):
     play(learner, r, r + 1)
     check(until(lambda: pb.memory[TEXT_ACTIVE], 200), 'tour %d réussi : Marine encourage' % (r + 1))
@@ -276,7 +294,7 @@ for r in range(1, 6):
         print('   tour', r + 1, ': niveau', level() + 1, 'musique', hex(pb.memory[MUSIC]), 'enchaînement', combo())
         check(level() == r and pb.memory[MUSIC] == LEVEL_MUSIC[r],
               'niveau %d : musique $%02x' % (r + 1, LEVEL_MUSIC[r]))
-# (la bulle de Marine du 6e tour retarde un peu le début du tour suivant : on attend le chant)
+# (la bulle de Marine du dernier tour retarde un peu le début du tour suivant : on attend le chant)
 check(until(lambda: pb.memory[STAGE] == 2, 120), 'après le niveau 5 : Marine chante (étape 2)')
 check(pb.memory[MUSIC] == 0x48, 'MUS_BALLADE_RYTHME_FIN ($48)')
 check(until(lambda: pb.memory[TEXT_ACTIVE], 60), 'Marine : « Je vais me le faire ! »')

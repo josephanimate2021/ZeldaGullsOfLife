@@ -3,19 +3,21 @@
 - en haut de la Tour (5:c7), Ganon battu (après l'Insomnis) : Zelda apparaît, en rêve, sur sa berceuse ; le duo :
   Marine (mouette) lui chante sa chanson, Zelda chante avec elle, Marine redevient humaine, le
   huitième couplet ; Zelda s'endort ; fondu : la plage du réveil (1:aa) ;
-- l'épilogue : Marine humaine ; le générique qui défile, comme dans Link's Awakening ; retour sur
-  la plage, le jeu continue (GLOBALFLAG_BALLADE_FIN) ;
+- l'épilogue : Marine humaine ; le générique qui défile, comme dans Link's Awakening ; la dernière
+  image (Zelda, Link et Marine, le bisou, FIN, la signature) ; un bouton : retour sur la plage, le jeu continue (GLOBALFLAG_BALLADE_FIN) ;
 - l'île de Marine : le coquillage appelle Zelda ; la maison ; Marine et le volley (le ballon tombe
   chez Link : point pour Marine ; Link sous le ballon : il le renvoie).
 
 Usage : python tools/test_epilogue.py DOSSIER_CAPTURES   (ROM=chemin pour une autre ROM)
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from debug_menu import GLOBAL_FLAGS, INV_A, INV_B, Game
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 RHYTHM_STAGE = 0xcdec
@@ -137,8 +139,24 @@ g.shot(os.path.join(OUT, 'f05_generique.png'))
 for k in range(3):
     g.w(1100)
     g.shot(os.path.join(OUT, 'f05%s_generique.png' % 'bcd'[k]))
-g.wait_until(lambda: g.m[CUTSCENE_STATE] >= 3, 2400)
-check(g.m[0xcbb7] * 256 + g.m[0xcbb6] == 1424, 'FIN au milieu de l\'écran (défilement %d)' % (g.m[0xcbb7] * 256 + g.m[0xcbb6]))
+for _ in range(60):                  # (le texte : de plus en plus long, 80 lignes le 27/12/2026)
+    if g.m[CUTSCENE_STATE] >= 3:
+        break
+    g.w(100)
+end = re.search(r'CREDITS_SCROLL_END_%s (\d+)' % ('EN' if english else 'FR'),
+                open(os.path.join(ROOT, 'oracles-disasm/code/ages/balladeCreditsData.s'), encoding='utf-8').read())
+scroll = g.m[0xcbb7] * 256 + g.m[0xcbb6]
+check(scroll == int(end.group(1)), 'le texte a défilé jusqu\'au bout (%d)' % scroll)
+# La dernière image (tools/make_image_fin.py) : Marine se penche, un bisou, FIN, sa signature
+check(g.wait_until(lambda: g.m[CUTSCENE_STATE] == 5, 600), 'la dernière image')
+sprites = lambda: sum(1 for i in range(40) if 0 < g.m[0xfe00 + 4 * i] < 160)
+for t, name in ((60, 'droite'), (400, 'penchee'), (585, 'bisou'), (840, 'signature')):
+    g.wait_until(lambda: g.m[0xcbb3] + 256 * g.m[0xcbb4] >= t, 900)
+    g.shot(os.path.join(OUT, 'f05_image_%s.png' % name))
+    check(20 <= sprites() <= 40, '  %s : %d sprites' % (name, sprites()))
+g.w(120)
+check(g.m[CUTSCENE_STATE] == 5, "elle reste tant qu'on ne touche à rien")
+g.press('a', 10)
 g.wait_until(lambda: g.m[CUTSCENE] != 0x23, 900)
 g.settled()
 g.w(60)
@@ -146,7 +164,7 @@ check(g.where() == (1, 0xaa) and g.m[CUTSCENE] != 0x23, 'retour sur la plage (1:
 g.shot(os.path.join(OUT, 'f05e_retour.png'))
 check(len(objects(0x13)) == 0 and g.m[EPILOGUE] == 0, 'Marine est partie vers son île')
 
-# L'île de Marine : le Bateau-Rondin des Échos (1:70) a une 3e page avec « Mouette »
+# L'île de Marine : le Bateau-Rondin des Échos (1:70) y va
 g.warp(1, 0x70, 0x44)
 g.settled()
 g.w(60)
@@ -154,21 +172,7 @@ g.text_through()
 g.stand(6, 4)
 g.face('right')
 g.press('a', 20)
-g.choose(3, 4)
-g.choose(3, 4)
-g.wait_text()
-for _ in range(30):
-    g.w(30)
-    if g.options_shown() >= 3:
-        break
-    if g.options_shown() == 0:
-        g.press('a', 4)
-g.w(60)
-g.hold('right', 6)
-g.w(16)
-g.hold('right', 6)
-g.w(16)
-g.press('a', 10)
+check(g.travel_menu(9) == 9, 'le menu de voyage : neuf îles, après la fin')
 g.w(30)
 g.settled()
 g.w(60)

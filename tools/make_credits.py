@@ -9,8 +9,9 @@ texte ! ») : story/generique.txt -> les tuiles et la carte de CUTSCENE_BALLADE_
 - La carte : une rangée de 32 tuiles par rangée de l'écran (les colonnes 20-31 vides, pour copier
   une rangée entière d'un coup), d'abord 18 rangées vides (le texte arrive par le bas) ; à la fin,
   assez de rangées vides pour que la carte ne s'épuise pas. Une palette par rangée (0 blanc, 1 or).
-- Le défilement : « FIN » s'arrête au milieu de l'écran (son haut à y = 64) à l'image STOP_FRAME
-  de la musique ; la vitesse (en 1/256 de pixel par image) en découle.
+- Le défilement : la dernière ligne (« Merci d'avoir joué! ») s'arrête au milieu de l'écran (son haut
+  à y = 64) à l'image STOP_FRAME de la musique ; la vitesse (en 1/256 de pixel par image) en découle.
+  Ensuite, la dernière image (tools/make_image_fin.py), sur la dernière reprise de la Ballade (A2).
 
 Usage : python tools/make_credits.py   (lancé par build.sh)
 Sortie : oracles-disasm/code/ages/balladeCreditsData.s (les palettes des rangées, les constantes),
@@ -28,7 +29,9 @@ OUT = os.path.join(DISASM, 'code', 'ages')
 # music/generique.txt : INTRO (4 mesures de 8) A (8) PONT (2 de 6) ZELDA (23 de 6) B (8) A2 (8)
 # croches, à 15 images la croche
 MUSIC_FRAMES = (4 * 8 + 8 * 8 + 2 * 6 + 23 * 6 + 8 * 8 + 8 * 8) * 15
-STOP_FRAME = MUSIC_FRAMES - 300       # FIN reste 5 s au milieu avant la fin de la musique
+A2_FRAME = MUSIC_FRAMES - 8 * 8 * 15  # la dernière reprise de la Ballade : la dernière image
+PICTURE_FRAME = A2_FRAME - 60         # le fondu au noir commence, un peu avant
+STOP_FRAME = PICTURE_FRAME - 150      # la dernière ligne reste 2 s et demie au milieu
 SCREEN_ROWS, WIDTH = 18, 20
 # L'écran de la progression : le titre, puis les six sortes (une toutes les deux rangées), le total
 PROGRESS = {'fr': ('PROGRESSION', ['Couplets', 'Cœurs', 'Quarts', 'Objets', 'Anneaux', 'Coffres'], 'Total'),
@@ -96,10 +99,9 @@ def main():
                 pal = 1 if title else 0
             rows += [top, bottom]
             pals += [pal, pal]
-        fin_row = len(rows) - 2
-        end = fin_row * 8 - 64
+        end = (len(rows) - 2) * 8 - 64
         step = round(end * 256 / STOP_FRAME)
-        assert 0 < step < 256, step
+        assert 0 < step < 160, 'trop vite pour lire : %d/256' % step
         # assez de rangées pour la dernière position (le haut de l'écran + 32 rangées chargées)
         while len(rows) < end // 8 + 34:
             rows.append([0x80] * 32)
@@ -136,11 +138,10 @@ def main():
     head = ['; Généré par tools/make_credits.py depuis story/generique.txt (ne pas modifier à la main) :',
             '; le générique qui défile (code/ages/cutscenes/generique.s).',
             '.define CREDITS_TILES %d' % len(tiles),
-            '.define CREDITS_FADE_FRAME %d ; la musique finit : fondu' % (MUSIC_FRAMES - 60),
-            '.define CREDITS_END_FRAME %d ; puis le retour au jeu' % (MUSIC_FRAMES + 60)]
+            '.define CREDITS_PICTURE_FRAME %d ; le fondu vers la dernière image' % PICTURE_FRAME]
     for lang, (rows, pals, end, step) in out.items():
         L = lang.upper()
-        head += ['.define CREDITS_SCROLL_END_%s %d ; FIN au milieu de l\'écran (en pixels)' % (L, end),
+        head += ['.define CREDITS_SCROLL_END_%s %d ; la dernière ligne au milieu de l\'écran (en pixels)' % (L, end),
                  '.define CREDITS_STEP_%s $%02x ; la vitesse, en 1/256 de pixel par image' % (L, step)]
     head += ['.define PROGRESS_FIRST_ROW %d ; la progression : la 1re ligne (couplets), puis une toutes les 2 rangées' % PROGRESS_FIRST_ROW,
              '.define PROGRESS_TOTAL_ROW %d ; le total' % PROGRESS_TOTAL_ROW,
@@ -178,7 +179,7 @@ def main():
              newline='\n').write('\n'.join(m) + '\n')
     open(os.path.join(OUT, 'balladeCreditsData.s'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
     print('générique : %d tuiles ; %s' % (len(tiles), ', '.join(
-        '%s %d rangées, FIN à %d px, vitesse %d/256' % (k, len(v[0]), v[2], v[3]) for k, v in out.items())))
+        '%s %d rangées, arrêt à %d px, vitesse %d/256' % (k, len(v[0]), v[2], v[3]) for k, v in out.items())))
 
 
 if __name__ == '__main__':

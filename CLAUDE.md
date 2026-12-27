@@ -58,8 +58,8 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   $00 le Bateau-Rondin, $01 Marine parle en entrant (@arrivalTexts : groupe, salle, texte,
   drapeau global appris), $02 rattrapage, $03 le grelot de la grotte.
   Piège : objectAddToAButtonSensitiveObjectList prend `de` = Interaction.pressedAButton.
-- Le Bateau-Rondin (1:99 la Brume, 1:31 Grelot) : A -> Marine propose les îles repérées
-  (TX_5a50-52 selon leur nombre), fondu vers la jetée (table `jetties`). Boîte de collision large
+- Le Bateau-Rondin (1:99 la Brume, 1:31 Grelot) : A -> le menu de voyage en plein écran (voir « Le
+  menu de voyage »), fondu vers la jetée (table `jetties`). Boîte de collision large
   (il flotte à coté du ponton).
 - L'île : story/salles/ile_grelot.txt, écrans 1:00-33, décor 7b = copie du décor 00 (Lynna du
   présent) marquée « passé » (TILESETFLAG_PAST : symbole de l'époque, carte), son Songe 7c
@@ -509,14 +509,12 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   $49, $4b, $37, $3a) ; 5:cc silencieuse en entrant ; l'île : $28 (la Tour Noire d'Ages).
 - La banque $12 (objets) était pleine : make_rooms.py retire maintenant aussi les listes d'objets
   d'Ages dont toutes les étiquettes sont parties (~900 lignes).
-- Le Bateau-Rondin à huit îles : trois pages (Brume Grelot Lagune Suite / Braise Échos Nid Suite /
-  Sommeil Œil : TX_5aa8, TX_5aac, TX_5ade ; états 4 à 7 de raft).
 - arrivalTalk : sans texte pour la salle (ex. Ganon qui change wActiveRoom), il rend la main
   (wDisabledObjects à 0) avant de disparaître ; sinon tout restait gelé.
 - Menu de test : île 8 Plage (1:d9) / Ville (le parvis, 1:c9) / Donjon (5:c0 : le coup sur la tête)
   / M-boss (5F, 5:cb, prisonnier : Dark Link et Marine en cage) / Boss (6F, 5:cc) ; jalons 33-36.
   Le prototype du boss en rythme (4:4a) garde son code secret.
-- Tests : python tools/test_tour.py DOSSIER (le radeau à huit îles, sur trois pages ; l'île, la
+- Tests : python tools/test_tour.py DOSSIER (le radeau à huit îles ; l'île, la
   porte, l'entrée) ; python tools/test_prison.py DOSSIER (tout le donjon : le coup, le cachot, les
   gardes, le passage, les six coffres, Dark Link, la cage, l'essence, l'Insomnis, Ganon et le 4e
   mur, l'escalier direct, Ganon battu ; il sauve des états PyBoy par étage dans DOSSIER) ;
@@ -1017,9 +1015,26 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - tools/rythme.html (navigateur) : la partition de la phrase avec un curseur ; Denis tape à la
   barre d'espace (tenue = épée maintenue), mêmes règles que le jeu ; le texte du résultat (écart de
   chaque note en images) se colle à Claude.
-- À faire pour le vrai boss : le boss lui-même (ici : tremblement + SND_BOSS_DEAD), un repère visuel
-  du rythme, qui donne l'épée (ici la salle de test la met sur A). Idée de Denis : le donjon final
-  en 5 étages aussi, comme Lorule Castle.
+- L'aide à ceux qui ratent (27/12/2026 ; SAIYAN48, « Final Boss Room Does nothing » : devant l'Insomnis,
+  il ne savait pas quoi faire). Denis tient à son combat : il commence COMME AVANT, rien à l'écran, et
+  qui joue juste ne voit jamais l'aide. Premier tour raté : la musique s'arrête, TX_5c4b (sa réplique :
+  « Non non non ! Tu n'as pas du tout le rythme dans la peau ! Fais un effort ! Un coup à la fois ! »),
+  le morceau reprend avec son décompte, Marine chante la phrase (var3c : rien n'est jugé), « À toi !
+  Frappe quand une rouge touche la bleue ! » (TX_5c49), et les notes se voient jusqu'à la fin
+  (updateLane ; INTERAC $ea sous-type 1 la bleue, 2 une rouge ; la note de musique d'Ages, $a0). Ratés
+  suivants : TX_5c4a « Presque ! » ou elle rechante (TX_5c48). Deux notes justes de moins à chaque tour
+  raté (roundGoal : 14, jamais moins de 6). L'épée en main ne change plus de place ; A ou B comptent.
+- tools/test_regard.py : un joueur qui ne regarde QUE L'IMAGE. Les autres robots lisent l'instant des
+  notes dans la mémoire : ils prouvent que le combat peut être gagné, pas qu'on comprend quoi faire.
+  **Pour toute énigme ou tout combat : que voit quelqu'un qui ne sait rien, et qui ne fait rien ?**
+- Dark Link refait (27/12/2026 ; Denis : « il fait qu'envoyer des bombes alors que je suis à côté ! »).
+  balladeDarkLink.s : à moins de 36 pixels (écarts ajoutés), un coup d'épée, même de travers ; flèches
+  (3 sur 4 s'il est aligné) et bombes seulement au-delà de 52 ; loin, il se met en face de Link pour
+  tirer ; il garde sa direction 8 images (il hésitait à chaque image en diagonale) et repart dans
+  l'autre sens contre un mur. Battu (bit 7 de 5:c4), il ne revient plus (il revenait dès qu'on
+  repassait dans la salle, par exemple en remontant la tour après être mort).
+- tools/test_darklink.py : Link à côté sans bouger, collé, dans un coin, loin ; battu, puis de retour.
+  (test_prison.py lui enlevait sa vie d'un coup : il ne voyait rien de tout ça.)
 
 ## Les Songes des Héros et le Sifflet de Marine (idée de Denis, île 6)
 - Au Nid des Vents, dans le Songe (0:48) : INTERAC_BALLADE_CREUSE $1c (Marine explique, TX_5b26,
@@ -1146,7 +1161,7 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   toucher ne fait rien. Combos 1, 2, 5, 10 rubis.
 - Les Arbres-Passages (INTERAC_BALLADE_OBJECT $3a, art/objets.txt image 5, palette 0) : au cœur de
   chaque île (table `trees` de balladeObjects.s : 1:9b, 11, 07, 2a, 52, 67, b1, d9, 6c) ; le même
-  menu que le Bateau-Rondin (le premier texte : TX_5b4a-5b4d), on arrive sous l'arbre de l'île
+  menu que le Bateau-Rondin, on arrive sous l'arbre de l'île
   choisie ; wBalladeTreeArrival ($c59d) : l'arbre d'arrivée dit « Île N » et son nom (TX_5b41+île).
   findCurrentIsland cherche la salle dans `jetties` puis `trees`. Test : tools/test_arbres.py.
 - L'argent (Denis : « on gagne plein d'argent ») : coffres à rubis divisés par 2 à 4 (chestData.s),
@@ -1213,12 +1228,10 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   $4a et music test $4b (un choix +1, -1, Jouer, Fin ; A devant eux : objectAddToAButtonSensitive-
   ObjectList, sinon A sert l'objet de Link), bestiaire $4c (wDisabledObjects bit 2 + collisions des
   ennemis coupées). Test : test_easter.
-- LA ROM EST PLEINE (2 Mo) : deux musiques de plus ne rentraient pas (« No room for section ... in
-  ROM bank 119 »). Pour les aperçus d'Encounter et des Corons (music/encounter.txt, corons.txt, pas
-  encore dans make_music.SONGS : Denis doit d'abord écouter out/apercus/0-encounter_apercu.wav et
-  0-corons_apercu.wav), j'ai retiré musRosaDate et musSyrup d'Ages (soundChannelData.s,
-  soundChannelPointers.s) et pris leurs numéros ($27, $3c), puis tout remis. À refaire pour de bon,
-  ou passer la ROM à 4 Mo (include/rominfo.s ; attention aux banques des graphismes, sur 6 bits).
+- La ROM fait 4 Mo depuis la v1.0 (à 2 Mo, plus aucune musique ne rentrait). Les Corons (music/corons.txt,
+  validés par Denis le 27/12/2026) ont pris le numéro $27 (musRosaDate) : le village goron (1:2a) et la
+  mine (5:b2). Encounter (music/encounter.txt) n'est PAS validé : pas dans make_music.SONGS, ne pas le
+  mettre sur GitHub.
 
 ## Retours de Denis (28-29 octobre 2026) : « fais tout »
 - Les îles sont voisines sur la carte d'Ages : par un bord, on passait dans l'île d'à côté (et le
@@ -1324,8 +1337,8 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - Test : tools/test_retours.py.
 
 ## L'Insomnis effaçait un objet (26/12/2026, dans la v1.0)
-- balladeRhythm.giveSword met l'épée sur A : l'objet de A prend maintenant la place de l'épée (il était
-  effacé). returnLostItems (état 0, en 5:cc, boss battu ou non) rend un objet obtenu qui n'est plus nulle part.
+- balladeRhythm.giveSword met l'épée sur A (depuis la v1.0.3, seulement si elle n'est pas en main) : l'objet
+  de A prend la place de l'épée (il était effacé). returnLostItems (état 0, en 5:cc, boss battu ou non) rend un objet obtenu qui n'est plus nulle part.
 - Pourquoi les tests ne l'avaient pas vu : test_prison entrait l'épée sur A et écrivait « battu » ; test_rythme
   joue dans la salle de test. Un combat se teste aussi dans SA salle, avec d'autres objets en main.
 - tools/test_insomnis.py : le vrai combat en 5:cc, cinq rangements, vieilles parties. tools/aventure.py vérifie
@@ -1410,3 +1423,35 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   laisser de la place (test_police.py l'affiche avec 58).
 - `python tools/test_police.py DOSSIER` (4 s) : affiche tous les textes, français et anglais, et compare
   chaque ligne au dessin attendu, pixel par pixel.
+
+## Le menu de voyage (27/12/2026, v1.0.3)
+- Denis : « un full screen qui fait comme select, avec un menu en vertical ; un emoji pour chaque île ;
+  reproduis un peu le design de la map ». MENU_BALLADE_VOYAGE ($0c, code/ages/balladeVoyage.s), ouvert par
+  le Bateau-Rondin et les Arbres-Passages (`raft`, états 0 à 3). L'objet donne le nombre d'îles et l'île
+  où l'on est (var38, var39) ; la réponse revient dans var38 ($ff : B, on reste).
+- Les images : art/voyage.txt -> tools/make_voyage.py (build.sh). 256 tuiles et 8 palettes de sprites au
+  plus ; les noms sont tirés des lettres du jeu. Après la fin, neuf îles : la liste monte d'une ligne.
+- L'écran affiche la carte $9800 : UNCMP_GFXH_12 (pas _08, qui remplit $9c00).
+- Dans un test : `g.travel_menu(île)` (debug_menu.py) ; tools/test_voyage.py essaie tout le menu.
+- La carte (Select) : le nom des lieux s'écrivait brun sur brun depuis toujours. TEXTBOXFLAG_MAP
+  (textbox.s) prend la palette 1, et make_minimap.py garde du noir et du crème pour le texte.
+
+## Dark Link, la fin, le générique (27/12/2026, v1.0.3)
+- Dark Link : 20 coups, puis il devient fou, encore 8 (palette 7 ; ses copies : tools/make_songe.py).
+  Battu : Marine, en mouette, rentre dans la tunique de Link, l'escalier, le 8e couplet, l'éclair blanc.
+- Après Ganon (5:c7), Link est toujours placé au milieu (x $78), Zelda à $30,$78, d'où qu'il arrive.
+  Marine y était brouillée : trop d'images de sprites chargées à la fois. debug_menu.py écrit « PLANCHES
+  PLEINES » quand ça arrive ; l'alarme doit rester muette sauf dans les scènes déjà regardées.
+- Le générique (story/generique.txt, tools/make_credits.py) nomme les musiques et remercie Batocera (PAS
+  Recalbox). Puis la dernière image, code/ages/cutscenes/generique.s et art/image_fin.txt
+  (tools/make_image_fin.py) : Zelda, Link et Marine ; la tête sur l'épaule, le bisou, FIN, « ♥Marine » en
+  bas à droite (♥Marin en anglais). 10 sprites par ligne au plus. Elle attend un bouton.
+  Ne jamais la montrer en public : c'est la fin.
+
+## La barre en bas brouillait l'inventaire (27/12/2026, vidéo de Joseph)
+- balladeHudBasVblank passait AVANT les copies vers l'écran : elles débordaient de la vblank. Corrigé à la
+  façon de 999sian (oracles-disasm, PR 1) : la barre après runVBlankFunctions.
+- **PyBoy ne montre pas ces défauts, BGB oui** : `BGB=chemin/bgb64.exe python tools/test_bgb.py DOSSIER`
+  joue la même partie avec la barre en haut et en bas, et compare les images. À lancer dès qu'on touche à
+  la vblank, aux menus ou à la barre.
+- La banque 0 n'a plus que quelques octets, la $3f (textbox.s) plus aucun : tout ajout se compense.
