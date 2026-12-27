@@ -62,6 +62,7 @@ SONGS = [
     ('duo.txt', 'musBalladeDuo'),              # $2a (au lieu du 2e générique), le duo Marine / Zelda
     ('deesse.txt', 'musBalladeDeesse'),        # $3c (au lieu de la boutique de Sirop), la Ballade de la Déesse
     ('lorule.txt', 'musBalladeLorule'),        # $33 (au lieu de Twinrova), Lorule Castle
+    ('corons.txt', 'musBalladeCorons'),        # $27 (au lieu du rendez-vous de Rosa), Les Corons, les Gorons
 ]
 # Le boss du Terrier en rythme, façon Dance Dance Revolution (code/ages/balladeDanse.s) : cinq
 # manches, cinq morceaux de Zelda ; les flèches = les notes de la mélodie, dès le début de la
@@ -130,7 +131,9 @@ ROOM_MUSIC = [
     (4, 0x3b, [0x39, 0x37, 0x3a, 0x3b, 0x33, 0x32, 0x31, 0x34, 0x2d, 0x2c, 0x2e, 0x2b]),
     (1, 0x26, ILE_BRAISE),  # Mont-Braise dans le Réel
     (0, 0x26, ILE_BRAISE),  # et dans le Songe
-    (5, 0x26, [0xb2]),      # la mine abandonnée
+    # le village goron et la mine, dans le Réel : Les Corons (Denis : « goron, coron, c'est la blague »)
+    (1, 0x27, [0x2a]),
+    (5, 0x27, [0xb2]),
     # la Forge Endormie (donjon 4 ; Grisaille lance la musique du boss)
     (4, 0x17, [0xae, 0xaf, 0xb0, 0xb1, 0xb2, 0xb6, 0xb9, 0xba, 0xbb, 0xbc, 0xbd, 0xbe, 0xbf]),
     (1, 0x13, ILE_ECHOS),   # l'île des Échos dans le Réel

@@ -34,6 +34,7 @@ Usage : python tools/record_music.py [NOM ...]   (sans nom : tout)
   duo       out/apercus/N-duo_apercu.wav       le duo Marine / Zelda en haut de la tour ($2a)
   deesse    out/apercus/N-deesse_apercu.wav    la Ballade de la Déesse (la berceuse à l'envers, $3c)
   lorule    out/apercus/N-lorule_apercu.wav    Lorule Castle (la partition de Denis, $33)
+  corons    out/apercus/N-corons_apercu.wav    Les Corons, les Gorons de Mont-Braise (la partition de Denis, $27)
 Pour le boss et le miniboss (pas de salle où ils jouent d'office), l'appel à playSound qui lance
 la musique du Phare est détourné vers la leur (crochet PyBoy sur playSound, ROM intacte).
 """
@@ -81,6 +82,7 @@ TRACKS = {
     'duo': (4, 0x24, 0x51, 0x2a, 90),
     'deesse': (4, 0x24, 0x51, 0x3c, 45),
     'lorule': (4, 0x24, 0x51, 0x33, 40),
+    'corons': (4, 0x24, 0x51, 0x27, 128),
 }
 wanted = sys.argv[1:] or ['film', 'titre'] + list(TRACKS)
 
@@ -121,7 +123,7 @@ def warp(g, r, pos):
 LEVEL = {'ile': 1, 'phare': 1, 'auberge': 1, 'grelot': 2, 'coffre': 2, 'lagune': 3, 'recif': 3, 'braise': 4,
          'forge': 4, 'echos': 5, 'cathedrale': 5, 'tarkin': 5, 'nid': 6, 'spirale': 6, 'tempetes': 6,
          'sommeil': 7, 'palais': 7, 'rythme': 8, 'gerudo': 1, 'quiz': 5, 'lynels': 1,
-         'deesse': 5, 'lorule': 5}
+         'deesse': 5, 'lorule': 5, 'corons': 4}
 
 
 def save(name):
