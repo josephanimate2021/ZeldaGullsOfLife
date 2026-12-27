@@ -63,13 +63,12 @@ def lantern(g, group):
     g.wait_until(lambda: g.m[0xd004] == 0x01, 600)                              # Link a la main
 
 
-def raft(g, *options):
+def raft(g, island):
     """Le Bateau-Rondin (y $68, x $58) : Link au bout des planches (6, 4), vers l'est."""
     g.stand(6, 4)
     g.face('right')
     g.press('a', 20)
-    for opt, count in options:
-        g.choose(opt, count)
+    g.travel_menu(island)
     g.w(30)
     g.settled()
     g.w(60)
@@ -85,10 +84,10 @@ shoot(g, 'n01_arrivee', 'Arrivée : le courant ascendant')
 g.text_through()
 
 # Le Bateau-Rondin : 6 îles, la deuxième page (Mont-Braise, les Échos, le Nid)
-raft(g, (3, 4), (1, 3))
+raft(g, 5)
 check(g.where() == (1, 0x70), 'le Bateau-Rondin : « Suite », les Échos', g)
 g.text_through()
-raft(g, (3, 4), (2, 3))
+raft(g, 6)
 check(g.where() == (1, 0x75), 'et retour au Nid des Vents', g)
 g.text_through()
 

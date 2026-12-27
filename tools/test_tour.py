@@ -47,23 +47,21 @@ g.w(40)
 shoot('t01_arrivee', "L'Œil de l'Insomnis")
 g.text_through()
 
-# Le Bateau-Rondin à huit îles : trois pages (Brume Grelot Lagune Suite / Braise Échos Nid Suite /
-# Sommeil Œil) : vers le Grand Sommeil, et retour
-def raft(*options):
+# Le Bateau-Rondin à huit îles : vers le Grand Sommeil, et retour
+def raft(island):
     g.stand(6, 4)
     g.face('right')
     g.press('a', 20)
-    for opt, count in options:
-        g.choose(opt, count)
+    check(g.travel_menu(island) == 8, 'le menu de voyage : huit îles')
     g.w(30)
     g.settled()
     g.w(60)
     g.text_through()
 
 
-raft((3, 4), (3, 4), (0, 2))
-check(g.where() == (1, 0xd1), 'le Bateau-Rondin, 3e page : le Grand Sommeil (1:d1)')
-raft((3, 4), (3, 4), (1, 2))
+raft(7)
+check(g.where() == (1, 0xd1), 'le Bateau-Rondin : le Grand Sommeil (1:d1)')
+raft(8)
 check(g.where() == (1, 0xd9), "et retour à l'Œil (1:d9)")
 # Le soleil et la lune déjà allumés (les vasques des paupières : tools/test_oeil.py les allume)
 g.m[0xc800 + 0xc8] |= 0x40

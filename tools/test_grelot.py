@@ -47,10 +47,10 @@ def interaction_present(g, ident, subid=None):
     return False
 
 
-def raft_to(g, option, count):
+def raft_to(g, island):
     """A devant le Bateau-Rondin (Link tourné vers lui), choisir l'île."""
     g.press('a', 20)
-    g.choose(option, count)
+    g.travel_menu(island)
     g.w(30)
     g.settled()
     g.w(60)
@@ -67,12 +67,12 @@ g.text_through()
 # Le Bateau-Rondin : au bout du ponton (y $48, x $18) ; Link sur le ponton, tourné vers l'ouest
 g.goto(0x48, 0x30)
 g.face('left')
-raft_to(g, 0, 2)
+raft_to(g, 1)
 check(g.where() == (1, 0x99), 'le Bateau-Rondin mène à la Brume (le Ponton, 1:99)', g)
 shoot(g, 'g02_brume', 'Le radeau : la Brume')
 g.goto(0x48, 0x30)
 g.face('left')
-raft_to(g, 1, 2)
+raft_to(g, 2)
 check(g.where() == (1, 0x31), 'et ramène à Hameau-Grelot', g)
 shoot(g, 'g03_retour', 'Retour à Grelot')
 

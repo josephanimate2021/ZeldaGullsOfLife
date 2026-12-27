@@ -32,6 +32,8 @@ ESSENCES = 0xc6bf
 SMALL_KEYS = 0xc672       # + numéro du donjon
 BOSS_KEYS = 0xc682
 LANGUAGE = 0xc62a
+MENU_TYPE, MENU_ACTIVE_STATE, PALETTE_THREAD = 0xcbcb, 0xcbcd, 0xc4ab   # wOpenedMenuType, wPaletteThread_mode
+MENU_VOYAGE, VOYAGE_CURSOR, VOYAGE_KNOWN = 0x0c, 0xcbb3, 0xcbb4   # code/ages/balladeVoyage.s
 RUPEES = 0xc6ad           # wNumRupees (BCD)
 BOMBS = 0xc6b0            # wNumBombs
 GLOBAL_FLAGS = 0xc6d0     # wGlobalFlags (Ages)
@@ -69,14 +71,27 @@ class Game:
         # Le dernier texte demandé (son numéro). wTextIndex ne dit rien de sûr : pendant qu'un texte
         # s'écrit, il passe par les mots du dictionnaire (groupes 0 à 3)
         self.text = 0
-        self.pb.hook_register(0, self.show_text_address(), self.text_shown, None)
+        self.pb.hook_register(0, self.symbol('showText')[1], self.text_shown, None)
+        # Les planches : le jeu garde huit planches d'images à la fois. S'il n'y a plus de place, l'objet
+        # s'affiche brouillé (Marine humaine, après Ganon). L'échec de findUnusedIndexInLoadedObjectGfx
+        # (« ld c,$01 / scf / ret », 16 octets après son début) se note, et s'écrit une fois par salle
+        self.no_room = []
+        bank, address = self.symbol('findUnusedIndexInLoadedObjectGfx')
+        self.pb.hook_register(bank, address + 16, self.gfx_full, None)
 
     @staticmethod
-    def show_text_address():
+    def symbol(name):
+        """(banque, adresse) d'une étiquette du jeu."""
         for line in open(os.path.join(ROOT, 'oracles-disasm', 'ages.sym'), encoding='utf-8', errors='replace'):
-            if line.endswith(' showText\n'):
-                return int(line[3:7], 16)
-        raise KeyError('showText')
+            if line.rstrip().endswith(name) and line.rstrip()[7:].split('.')[-1].strip() == name:
+                return int(line[:2], 16), int(line[3:7], 16)
+        raise KeyError(name)
+
+    def gfx_full(self, _):
+        what = self.where() + (self.pb.register_file.E,)
+        if what not in self.no_room:
+            self.no_room.append(what)
+            print('PLANCHES PLEINES : salle %d:%02x, la planche $%02x n\'a pas de place' % what, flush=True)
 
     def text_shown(self, _):
         r = self.pb.register_file
@@ -251,6 +266,26 @@ class Game:
         """Attendre la fin d'une arrivée dans une salle (wScrollMode bit 0)."""
         self.w(10)
         return self.wait_until(lambda: self.m[SCROLL_MODE] & 1, limit)
+
+    # --- le menu de voyage (code/ages/balladeVoyage.s) ---
+    def travel_menu(self, island=None, shot=None):
+        """Le Bateau-Rondin ou l'Arbre-Passage (A vient d'être pressé) : aller sur l'île (1-9) et
+        valider ; None : B, on reste. Rend le nombre d'îles proposées."""
+        assert self.wait_until(lambda: self.m[MENU_TYPE] == MENU_VOYAGE and self.m[MENU_ACTIVE_STATE] == 1
+                               and not self.m[PALETTE_THREAD], 200), 'le menu de voyage ne s\'ouvre pas'
+        self.w(5)
+        known = self.m[VOYAGE_KNOWN]
+        for _ in range(9):
+            if island is None or self.m[VOYAGE_CURSOR] == island:
+                break
+            self.press('down' if island > self.m[VOYAGE_CURSOR] else 'up', 8)
+        assert island is None or self.m[VOYAGE_CURSOR] == island, 'l\'île %s n\'est pas proposée (%d)' % (island, known)
+        self.w(10)
+        if shot:
+            self.shot(shot)
+        self.press('b' if island is None else 'a', 10)
+        self.wait_until(lambda: not self.m[MENU_TYPE], 200)
+        return known
 
     # --- du démarrage au menu ---
     def title(self):

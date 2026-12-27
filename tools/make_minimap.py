@@ -6,7 +6,7 @@ une petite image de 8 x 8 (la salle dessinée par tools/render_room.py, réduite
 mer, tout autour aussi ; le ciel et les nuages du haut restent. Les tuiles sont dédoublonnées (et
 leurs miroirs) ; si elles dépassent la place (96 + 32), les plus proches sont fusionnées.
 
-Couleurs : nos palettes 0, 3, 5, 6, 7 (la 1 = le ciel, la 4 = les nuages, la 2 = le brouillard des
+Couleurs : nos palettes 0, 3, 5, 6, 7 (la 1 = le ciel et le nom des lieux, la 4 = les nuages, la 2 = le brouillard des
 salles pas encore vues, comme Ages). Le Songe : les mêmes, bleutées.
 
 Écrit (oracles-disasm) : gfx_compressible/ages/gfx_minimap_tiles_{past,present}_{1,2}.png,
@@ -42,6 +42,7 @@ PALETTES = {
 SKY = (136, 192, 240)
 SEA = (64, 72, 200)                # (recalculée : la couleur la plus fréquente au bord des salles)
 WHITE = (248, 248, 248)
+TEXT = (248, 216, 136)              # (le nom des lieux, sur fond noir, comme les textes du jeu)
 SEA_TILE = ((0,) * 64, 0)          # (motif, palette)
 
 
@@ -136,6 +137,9 @@ def build():
     k = min(range(4), key=lambda i: dist(p0[i], SEA))
     p0[0], p0[k] = p0[k], p0[0]
     p0[0] = SEA
+    # ... et finit par du noir : le fond de la boîte de texte (le nom des lieux ; il était brun sur brun)
+    k = min(range(1, 4), key=lambda i: sum(p0[i]))
+    p0[k], p0[3] = p0[3], (0, 0, 0)
     cells = {room: to_tile(px) for room, px in pixels.items()}
 
     # Les motifs : le premier est la mer (unie)
@@ -238,8 +242,11 @@ def write_palettes():
         for p in range(8):
             if p in PALETTES:
                 cols = [rgb16(conv(c)) for c in PALETTES[p]]
+                if p == 0:
+                    cols[3] = rgb16((0, 0, 0))      # (noir aussi dans le Songe)
             elif p == 1:
-                cols = [rgb16(conv(SKY))] + pals[1][1:]
+                # (seule la 1re sert au ciel ; les autres : le nom des lieux, TEXTBOXFLAG_MAP)
+                cols = [rgb16(conv(SKY)), rgb16(TEXT), rgb16(TEXT), rgb16((0, 0, 0))]
             elif p == 4:
                 cols = [rgb16(conv(WHITE)), rgb16(conv(SKY))] + pals[4][2:]
             else:

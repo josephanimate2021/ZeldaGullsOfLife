@@ -46,37 +46,10 @@ def use_tree(g, here):
     g.press('a', 20)
 
 
-def choose_island(g, k, fin=False):
-    """Le menu des îles (8 repérées ; 9 après la fin) : trois pages."""
-    if k < 3:
-        g.choose(k, 4)
-        return
-    g.choose(3, 4)
-    if k < 6:
-        g.choose(k - 3, 4)
-        return
-    g.choose(3, 4)
-    if not fin:
-        g.choose(k - 6, 2)
-        return
-    # La 3e page après la fin (Sommeil, Œil, Mouette) : comme test_epilogue.py
-    g.wait_text()
-    for _ in range(30):
-        g.w(30)
-        if g.options_shown() >= 3:
-            break
-        if g.options_shown() == 0:
-            g.press('a', 4)
-    g.w(60)
-    for _ in range(k - 6):
-        g.hold('right', 6)
-        g.w(16)
-    g.press('a', 10)
-
-
-def travel(g, here, k, fin=False):
+def travel(g, here, k, known=8):
     use_tree(g, here)
-    choose_island(g, k, fin)
+    n = g.travel_menu(k + 1)
+    check(n == known, '  %d îles proposées (%d)' % (n, known))
     g.wait_until(lambda: g.where() == (1, TREES[k][0]), 300)
     # Le nom de l'île, en arrivant
     ok = g.wait_text(200)
@@ -107,18 +80,18 @@ for k in (1, 2, 3, 4, 5, 6, 0, 7):
 
 # On y est déjà
 use_tree(g, here)
-choose_island(g, here)
+g.travel_menu(here + 1)
 check(g.wait_text(60), '« on y est déjà »', g)
 g.text_through()
 check(g.where() == (1, TREES[here][0]), '  on reste', g)
 
 # Après la fin : l'île de Marine
 g.m[GLOBAL_FLAGS + GLOBALFLAG_BALLADE_FIN // 8] |= 1 << (GLOBALFLAG_BALLADE_FIN % 8)
-ok = travel(g, here, 8, fin=True)
+ok = travel(g, here, 8, known=9)
 check(g.where() == (1, 0x6c) and ok, "après la fin : l'île de Marine (1:6c)", g)
 shoot(g, 'a09_Mouette', 'Île 9 : Mouette')
 g.text_through()
-ok = travel(g, 8, 0, fin=True)
+ok = travel(g, 8, 0, known=9)
 check(g.where() == (1, 0x9b) and ok, 'et retour à la Brume', g)
 
 sheet(shots, os.path.join(OUT, 'planche.png'))
