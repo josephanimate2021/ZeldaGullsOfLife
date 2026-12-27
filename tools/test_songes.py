@@ -176,7 +176,7 @@ for _ in range(40):
     if g.where() != (5, 0xec):
         break
     if g.m[TEXT_ACTIVE]:
-        seen = seen or g.m[0xcba2] == 0x30
+        seen = seen or g.text & 0xff == 0x30
         g.press('a', 20)
     else:
         g.w(20)

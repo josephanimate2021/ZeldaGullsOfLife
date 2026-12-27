@@ -163,4 +163,5 @@ La ROM sort dans `out/gulls_of_life.gbc`.
 - Moteur et désassemblage : [oracles-disasm](https://github.com/Stewmath/oracles-disasm) de Stewmath et ses contributeurs.
 - Sprites de Marine : branche `sprites/marin` d'oracles-disasm.
 - Cri de la mouette et notes de la Ballade du Poisson-Rêve : ceux de *Link's Awakening DX*, retrouvés grâce au désassemblage [LADX-Disassembly](https://github.com/zladx/LADX-Disassembly).
+- Lettres resserrées des dialogues : une idée des versions *Redux* de ShadowOne333.
 - *The Legend of Zelda* appartient à Nintendo ; ce projet est un hack fait par des fans, sans ROM.

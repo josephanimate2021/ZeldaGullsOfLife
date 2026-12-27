@@ -23,7 +23,6 @@ from debug_menu import ESSENCES, HEALTH, INV_A, MAX_HEALTH, TEXT_ACTIVE, Game, s
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 SWORD_LEVEL = 0xc6b2
-TEXT_INDEX = 0xcba2           # wTextIndex (l'octet bas du numéro du texte)
 DISABLE_TRANSITIONS = 0xcc91  # wDisableScreenTransitions
 errors, shots = [], []
 g = Game()
@@ -95,7 +94,7 @@ def bulle():
     g.stand(5, 3)
     g.face('up')
     g.press('a', 20)
-    index = g.m[TEXT_INDEX]
+    index = (g.text & 0xff)
     for _ in range(40):
         g.w(10)
         if g.options_shown():
@@ -218,12 +217,12 @@ g.w(45)
 shoot('f05b_noir', "L'écran devient noir")
 check(surface(), 'une syncope : Bulle remonte Link au club')
 check(g.m[DISABLE_TRANSITIONS] == 0, "les transitions d'écran remarchent")
-check(g.wait_text(120) and g.m[TEXT_INDEX] == 0x34, 'Bulle apprend le contre parfait')
+check(g.wait_text(120) and (g.text & 0xff) == 0x34, 'Bulle apprend le contre parfait')
 # (la moquerie suit aussitôt le contre parfait : on avance le texte jusqu'à elle)
 mocked = False
 for _ in range(40):
     g.press('a', 20)
-    if g.m[TEXT_ACTIVE] and g.m[TEXT_INDEX] == 0xe6:
+    if g.m[TEXT_ACTIVE] and (g.text & 0xff) == 0xe6:
         mocked = True
         break
 check(g.global_flag(0x61), 'le contre parfait est appris')

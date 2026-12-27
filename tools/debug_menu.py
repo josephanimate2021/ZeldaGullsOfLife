@@ -66,6 +66,21 @@ class Game:
         self.pb = PyBoy(rom, window='null', sound_emulated=True)
         self.pb.set_emulation_speed(0)
         self.m = Memory(self.pb.memory)
+        # Le dernier texte demandé (son numéro). wTextIndex ne dit rien de sûr : pendant qu'un texte
+        # s'écrit, il passe par les mots du dictionnaire (groupes 0 à 3)
+        self.text = 0
+        self.pb.hook_register(0, self.show_text_address(), self.text_shown, None)
+
+    @staticmethod
+    def show_text_address():
+        for line in open(os.path.join(ROOT, 'oracles-disasm', 'ages.sym'), encoding='utf-8', errors='replace'):
+            if line.endswith(' showText\n'):
+                return int(line[3:7], 16)
+        raise KeyError('showText')
+
+    def text_shown(self, _):
+        r = self.pb.register_file
+        self.text = r.B << 8 | r.C
 
     # --- les bases ---
     def w(self, n=1):

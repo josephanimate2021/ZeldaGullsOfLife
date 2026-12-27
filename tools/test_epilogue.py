@@ -50,9 +50,7 @@ def follow(shots, until, limit=60):
     seen = []
     for _ in range(limit):
         if g.m[0xcba0]:
-            # (en anglais, le numéro passe par le dictionnaire, groupes 0 à 3, pendant qu'il s'écrit)
-            g.wait_until(lambda: g.m[0xcba3] > 3 or not g.m[0xcba0], 60)
-            idx = g.m[0xcba2]
+            idx = g.text & 0xff
             if not seen or seen[-1] != idx:
                 seen.append(idx)
                 g.w(50)
@@ -251,7 +249,7 @@ g.face('up')
 g.press('a', 30)
 check(g.wait_text(60), 'la veuve Marée parle')
 g.w(40)
-check(english or g.m[0xcba3] != 0 and g.m[0xcba2] == 0x21, 'après la fin : son texte change (TX_5b21 ; %02x%02x)' % (g.m[0xcba3], g.m[0xcba2]))
+check(g.text == 0x5b21, 'après la fin : son texte change (TX_5b21 ; %04x)' % g.text)
 g.shot(os.path.join(OUT, 'f11_maree.png'))
 g.text_through()
 print('\nTout est bon.' if not errors else '\n%d problème(s)' % len(errors))

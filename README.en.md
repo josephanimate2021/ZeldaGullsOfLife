@@ -161,4 +161,5 @@ The ROM is written to `out/gulls_of_life.gbc`.
 - Engine and disassembly: [oracles-disasm](https://github.com/Stewmath/oracles-disasm) by Stewmath and contributors.
 - Marin's sprites: oracles-disasm's `sprites/marin` branch.
 - The seagull's cry and the notes of the Ballad of the Wind Fish: those of *Link's Awakening DX*, found thanks to the [LADX-Disassembly](https://github.com/zladx/LADX-Disassembly) project.
+- Tight letters in the dialogues: an idea from ShadowOne333's *Redux* versions.
 - *The Legend of Zelda* belongs to Nintendo; this is a fan-made hack, with no ROM.

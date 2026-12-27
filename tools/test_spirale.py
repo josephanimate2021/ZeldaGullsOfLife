@@ -89,6 +89,7 @@ def jump(row, col, direction, double=False, back=0, run=0):
     if back:
         g.hold({'left': 'right', 'right': 'left', 'up': 'down', 'down': 'up'}[direction], back)
     g.pb.button_press(direction)
+    g.w(1)      # (si le jeu lit le bouton une image avant la direction, Link saute sur place et tombe)
     axis, sign = {'left': (1, -1), 'right': (1, 1), 'up': (0, -1), 'down': (0, 1)}[direction]
     centre = (row * 16 + 8, col * 16 + 8)[axis]
     g.wait_until(lambda: (g.link()[axis] - centre) * sign >= run, 40)

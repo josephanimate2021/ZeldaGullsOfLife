@@ -1,6 +1,7 @@
 """Vérifie les textes du jeu (story/textes.yaml en français, story/textes.en.yaml en anglais) :
 
-- chaque ligne tient dans la boîte (16 caractères) ;
+- chaque ligne tient dans la boîte (16 caractères dans l'inventaire, 20 ailleurs : les lettres y sont
+  resserrées et les lignes recoupées par oracles-disasm/tools/build/tightText.py) ;
 - les deux langues ont exactement les mêmes textes dans notre groupe ($5a) ;
 - pas de caractère absent de la police du jeu.
 
@@ -44,7 +45,9 @@ def main():
                     # Un texte appelé (\call : nos petits nombres, 2 chiffres) ; \num1, \num2 : 3 chiffres
                     visible = re.sub(r'\\call\([^)]*\)', 'NN', visible)
                     visible = visible.replace('\\num1', 'NNN').replace('\\num2', 'NNN')
-                    if len(visible) > 16:
+                    # Seuls les textes de l'inventaire (objets, anneaux) ont encore des lettres de 8
+                    # pixels ; ailleurs, tightText.py mesure la vraie largeur et arrête la compilation
+                    if len(visible) > (16 if group['group'] in (0x09, 0x30) else 20):
                         print('%s %s : %d caractères : %s' % (name, entry['name'], len(visible), line))
                         bad += 1
                     odd = {c for c in visible if ord(c) > 126 and c not in FONT_EXTRA}
