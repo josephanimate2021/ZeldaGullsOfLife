@@ -12,7 +12,8 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 ## Compiler et tester
 - `./build.sh` (Git Bash) régénère textes + sprites puis compile -> `out/gulls_of_life.gbc`.
   La 1re compilation prend ~25 min (compression de toutes les salles), ensuite quelques secondes.
-- `python tools/check_text.py` avant de compiler : 16 caractères par ligne au maximum.
+- `python tools/check_text.py` avant de compiler : 20 caractères par ligne au maximum (16 dans
+  l'inventaire). Les lignes sont recoupées à la compilation : voir « Les lettres resserrées ».
 - `python tools/play.py "SCENARIO" DOSSIER` : PyBoy avec `sound_emulated=True` (obligatoire).
   Nouvelle partie depuis le boot : `w900 start w120 start w60 a w60 a w80 a w10 start w20 a w60 a w60 a`
   (titre, fichier 1, NEW GAME, nom « A », OK, vitesse du texte).
@@ -843,7 +844,7 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   relit. Premier démarrage = anglais. « Sauver et quitter » relance le jeu (logo, film, titre).
 - Test : python tools/test_menus.py DOSSIER [fr|en] [ROM] (nom, sauvegarde, retour au choix du
   fichier, inventaire, Game Over).
-- tools/check_text.py vérifie les deux fichiers (16 caractères, mêmes noms, police).
+- tools/check_text.py vérifie les deux fichiers (longueur des lignes, mêmes noms, police).
 - Police : seulement les accents de la version US (pas de « ô » : écrire « coté »), vérifié par
   tools/check_text.py.
 
@@ -1381,9 +1382,31 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - tools/test_ecran.py : ouvrir et fermer la carte et l'inventaire dans chaque salle, l'image doit revenir ;
   tools/test_mort_jeux.py : mourir ou sauvegarder en plein mini-jeu, Link retrouve ses objets.
 - `LANGUE=en python tools/aventure.py DOSSIER` : toute l'histoire en anglais. Piège : pendant qu'un texte
-  anglais s'écrit, wTextIndex est le numéro du mot du dictionnaire, pas celui du texte.
+  s'écrit, wTextIndex peut être le numéro d'un mot du dictionnaire. Dans un test, lire `g.text` (debug_menu.py :
+  le numéro demandé à showText), jamais $cba2.
 - Un test long s'arrête quand le PC se met en veille (nuit du 25 au 26/12 : de 3 h 05 à 9 h 20 environ).
 - **Un état de mini-jeu en mémoire ($c5xx) survit à la salle** : wBalladeVolleyState restait à 2 quand Link
   s'endormait ou mourait en plein match ; au retour il était collé à la ligne, sans ballon. Remettre
   l'état à zéro à l'entrée de la salle (volley, balladeFin.s). `INTERROMPRE=1 python tools/bavard.py` :
   après chaque conversation, quitter la salle, revenir, et vérifier que Link bouge.
+
+## Un seul coffre : celui de Link's Awakening DX (27/12/2026)
+- Denis : « pas tous les coffres ont le même design, prends celui de Zelda DX comme standard ». Son
+  dessin est dans art/coffre.txt ; tools/make_coffres.py (lancé par build.sh, sans effet s'il est déjà
+  passé) le met dans tous les gfx_tilesetXX.png qui ont un coffre d'Ages.
+- **Piège** : dans les donjons « du passé », Ages recolle son propre coffre par-dessus le tileset à
+  l'entrée de la salle (gfx_past_chest.png, checkLoadPastSignAndChestGfx) : ce fichier est redessiné aussi.
+- Les coffres dessinés sur la carte de l'île sont dans gfx_minimap_tiles_{past,present}_1.png.
+
+## Les lettres resserrées (27/12/2026)
+- Repris de Zelda Oracles Combined (idée des versions Redux de ShadowOne333) : chaque lettre prend sa
+  vraie largeur au lieu de 8 pixels. Toujours actif, sans option. Dessin : code/ages/balladeTightText.s
+  (banque $61), appelé par code/textbox.s (drawTextCharacter). La banque $3f est presque pleine.
+- L'inventaire (textes $09xx et $30xx, qui défilent) garde les lettres de 8 pixels.
+- oracles-disasm/tools/build/tightText.py recoupe les lignes des deux langues à la compilation (128 pixels),
+  recentre celles qui étaient centrées avec des espaces et arrête la compilation si une ligne déborde. Dans
+  story/, on écrit donc comme avant : `\stop`, les choix et les lignes vides sont gardés, les autres retours
+  à la ligne peuvent bouger. Une ligne avec \call($ff) (un nombre) n'est ni recoupée ni mesurée : lui
+  laisser de la place (test_police.py l'affiche avec 58).
+- `python tools/test_police.py DOSSIER` (4 s) : affiche tous les textes, français et anglais, et compare
+  chaque ligne au dessin attendu, pixel par pixel.

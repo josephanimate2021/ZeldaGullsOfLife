@@ -14,7 +14,6 @@ from debug_menu import TEXT_ACTIVE, Game, sheet
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 CUTSCENE_INDEX = 0xc2ef
-TEXT_INDEX = 0xcba2
 INTERAC_BALLADE_NPC = 0xe8
 DREAM_INN_FLAGS = 0xc79e          # les drapeaux de la salle 2:9e (le câlin vu : $40)
 GLOBALFLAG_BALLADE_PHOTOS = 0x5b
@@ -55,7 +54,7 @@ for _ in range(60):
     g.text_through()
 check(said, "Marine : « Link... on peut revenir à l'auberge ? »")
 g.warp(3, 0x9e, 0x57)
-check(g.wait_text(200) and g.m[TEXT_INDEX] == 0x7b, "l'auberge : « en face à face... va dormir ! »")
+check(g.wait_text(200) and (g.text & 0xff) == 0x7b, "l'auberge : « en face à face... va dormir ! »")
 g.w(30)
 shoot('p00_dormir', 'Va dormir !')
 innkeeper = [s for s in range(0xd0, 0xe0)
@@ -79,11 +78,11 @@ for _ in range(150):
         g.press('a', 2)
 g.settled()
 check(g.where() == (2, 0x9e), "Link dort : l'auberge du Songe (2:9e)")
-check(g.wait_text(200) and g.m[TEXT_INDEX] == 0x7c, 'Marine humaine : « fais voir tes poches ! »')
+check(g.wait_text(200) and (g.text & 0xff) == 0x7c, 'Marine humaine : « fais voir tes poches ! »')
 g.text_through()
 g.w(30)
 shoot('p00_fouille', 'Elle fouille')
-check(g.wait_text(200) and g.m[TEXT_INDEX] == 0xe8, "« J'AI TROUVÉ ÇA DANS TES POCHES ! »")
+check(g.wait_text(200) and (g.text & 0xff) == 0xe8, "« J'AI TROUVÉ ÇA DANS TES POCHES ! »")
 g.w(30)
 shoot('p00_poche', "J'ai trouvé ça dans tes poches !")
 g.text_through()
@@ -98,7 +97,7 @@ for n, (name, label) in enumerate((('p01_chute', 'On ne parle PAS de celle-là')
 check(g.wait_until(lambda: g.m[CUTSCENE_INDEX] == 0x01 and g.where() == (2, 0x9e), 600),
       "retour à l'auberge du Songe (2:9e)")
 g.settled()
-check(g.wait_text(200) and g.m[TEXT_INDEX] == 0xee, "le quiz : « on va voir si tu te souviens de tout ! »")
+check(g.wait_text(200) and (g.text & 0xff) == 0xee, "le quiz : « on va voir si tu te souviens de tout ! »")
 g.w(30)
 shoot('p04_retour', "On va voir si tu te souviens de tout !")
 check(g.global_flag(GLOBALFLAG_BALLADE_PHOTOS), 'les photos ont été vues (GLOBALFLAG_BALLADE_PHOTOS)')

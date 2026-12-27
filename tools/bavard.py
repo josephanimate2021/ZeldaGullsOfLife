@@ -25,7 +25,7 @@ from test_ecran import free_cell
 from test_sauver import control
 
 LIST, LIST_END = 0xccb3, 0xccd3
-TEXT_INDEX, SELECTED = 0xcba2, 0xcba5
+SELECTED = 0xcba5
 FRAMES = 0xcc00
 RUPEES = 0xc6ad
 SIDES = (('up', 14, 0), ('down', -14, 0), ('left', 0, 14), ('right', 0, -14), ('up', 26, 0))
@@ -116,7 +116,7 @@ class Talker:
         for turn in range(900):
             if m[TEXT_ACTIVE]:
                 quiet = 0
-                t = m[TEXT_INDEX + 1] << 8 | m[TEXT_INDEX]
+                t = self.g.text
                 if not seen or seen[-1] != t:
                     seen.append(t)
                     boxes += 1

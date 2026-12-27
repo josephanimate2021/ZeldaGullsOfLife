@@ -20,7 +20,6 @@ from debug_menu import GLOBAL_FLAGS, INV_A, INV_B, Game, sheet
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 TREASURE_HARP = 0x11
-TEXT_INDEX = 0xcba2            # wTextIndex (L, puis H = le groupe)
 NOCTAMBULE = 0xcde6            # wBalladeNoctambule (images qui restent dans le Songe)
 HEART_PIECES = 0xc6ac          # wNumHeartPieces
 FLAG_CACHE = 0x63              # GLOBALFLAG_BALLADE_CACHE
@@ -43,10 +42,9 @@ def shoot(name, label):
 
 
 def text_is(index):
-    # (en anglais, le numéro lu est celui du mot du dictionnaire en train de s'écrire : on ne sait pas)
-    ok = g.m[TEXT_INDEX] == index or g.m[0xc62a] == 0
+    ok = g.text & 0xff == index
     if not ok:
-        print('      (texte %02x%02x)' % (g.m[TEXT_INDEX + 1], g.m[TEXT_INDEX]))
+        print('      (texte %04x)' % g.text)
     return ok
 
 

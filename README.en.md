@@ -50,7 +50,7 @@ music. And a seagull who has plenty to say.
 
 ## Play
 
-**[▶ Play: version 1.0.1, the full game](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
+**[▶ Play: version 1.0.2, the full game](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
 (eight islands, eight temples, two hidden dungeons): a patch to apply to your own
 *The Legend of Zelda: Oracle of Ages* (USA) ROM. No ROM is provided.
 
@@ -66,12 +66,12 @@ beach, and the save remembers it (only the very first start is in English).
 <details>
 <summary><b>How to apply the patch</b></summary>
 
-1. Download **one** of the two patches of [version 1.0.1](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest):
+1. Download **one** of the two patches of [version 1.0.2](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest):
    `gulls_of_life.bps` (hearts at the top, as in *Ages*) or
    `gulls_of_life_bottom_bar.bps` (hearts at the bottom, as in *Link's Awakening*).
 2. Have your own *Oracle of Ages* ROM, **USA** version (CRC32 `3800a387`).
 3. Apply the patch with a BPS patcher, for example [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) online.
-4. Play the result (CRC32 `66924845`, or `7c75acc7` with the bottom bar) in any Game Boy Color emulator.
+4. Play the result (CRC32 `c6ae517c`, or `761885d9` with the bottom bar) in any Game Boy Color emulator.
 
 Coming from the demo? Start a new game: an old save can get stuck.
 
@@ -100,7 +100,7 @@ The full game is out. A bug, an idea? Tell us in the
 - ✅ The first dungeon: a real temple, its key item and its boss
 - ✅ The *Gulls of Life* title screen
 - ✅ English and French, menus included
-- ✅ The full game, version 1.0.1
+- ✅ The full game, version 1.0.2
 - ✅ All eight islands of the archipelago, their dungeons and their bosses
 - ✅ Original music: the title screen, Mist Island, the inn, the Dark Lighthouse, the miniboss and the boss
 - ✅ A first minigame: the fairground man's Rupee Dig
@@ -161,4 +161,5 @@ The ROM is written to `out/gulls_of_life.gbc`.
 - Engine and disassembly: [oracles-disasm](https://github.com/Stewmath/oracles-disasm) by Stewmath and contributors.
 - Marin's sprites: oracles-disasm's `sprites/marin` branch.
 - The seagull's cry and the notes of the Ballad of the Wind Fish: those of *Link's Awakening DX*, found thanks to the [LADX-Disassembly](https://github.com/zladx/LADX-Disassembly) project.
+- Tight letters in the dialogues: an idea from ShadowOne333's *Redux* versions.
 - *The Legend of Zelda* belongs to Nintendo; this is a fan-made hack, with no ROM.

@@ -127,6 +127,14 @@ def main():
                 pb.tick(min(8, count - done), render, *a)
             return True
 
+        def hook_register(self, bank, address, callback, context):
+            # Chaque étape a son Game : le crochet passe de l'ancien au nouveau
+            try:
+                pb.hook_deregister(bank, address)
+            except ValueError:
+                pass
+            pb.hook_register(bank, address, callback, context)
+
         def stop(self, *a, **k):
             pass
     pyboy.PyBoy = debug_menu.PyBoy = lambda *a, **k: Shared()
