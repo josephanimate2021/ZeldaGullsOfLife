@@ -51,7 +51,7 @@ donjons, de nouvelles musiques. Et une mouette qui a son mot à dire.
 
 ## Jouer
 
-**[▶ Jouer : version 1.0.2, le jeu complet](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
+**[▶ Jouer : version 1.0.3, le jeu complet](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
 (huit îles, huit temples, deux donjons cachés) : un patch à appliquer sur sa propre
 ROM *The Legend of Zelda: Oracle of Ages* (USA). Aucune ROM n'est fournie.
 
@@ -68,12 +68,12 @@ anglais).
 <details>
 <summary><b>Comment appliquer le patch</b></summary>
 
-1. Télécharger **un** des deux patchs de la [version 1.0.2](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest) :
+1. Télécharger **un** des deux patchs de la [version 1.0.3](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest) :
    `gulls_of_life.bps` (les cœurs en haut, comme dans *Ages*) ou
    `gulls_of_life_bottom_bar.bps` (les cœurs en bas, comme dans *Link's Awakening*).
 2. Avoir sa propre ROM *Oracle of Ages* version **USA** (CRC32 `3800a387`).
 3. Appliquer le patch avec un outil BPS, par exemple [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) en ligne.
-4. Jouer le fichier obtenu (CRC32 `c6ae517c`, ou `761885d9` avec la barre en bas) dans n'importe quel émulateur Game Boy Color.
+4. Jouer le fichier obtenu (CRC32 `e654822a`, ou `56e2568f` avec la barre en bas) dans n'importe quel émulateur Game Boy Color.
 
 Vous aviez la démo ? Commencez une nouvelle partie : une ancienne sauvegarde peut rester bloquée.
 
@@ -89,6 +89,8 @@ Vous aviez la démo ? Commencez une nouvelle partie : une ancienne sauvegarde pe
 - Un étage entier dans le noir, avec juste une petite lumière
 - Une musique pour chaque île
 - Les cœurs en haut ou en bas de l'écran, au choix
+- Un menu de voyage en plein écran, avec un dessin par île (nouveau en 1.0.3)
+- Les noms des lieux se lisent sur la carte, et la barre en bas ne brouille plus l'inventaire (corrigé en 1.0.3)
 
 </details>
 
@@ -102,7 +104,7 @@ Le jeu complet est sorti. Un bug, une idée ? Dites-le dans les
 - ✅ Le premier donjon : un vrai temple, son objet et son boss
 - ✅ L'écran titre *Gulls of Life*
 - ✅ Français et anglais, menus compris
-- ✅ Le jeu complet, version 1.0.2
+- ✅ Le jeu complet, version 1.0.3
 - ✅ Les huit îles de l'archipel, leurs donjons et leurs boss
 - ✅ Des musiques originales : l'écran titre, l'île de la Brume, l'auberge, le Phare Éteint, le miniboss et le boss
 - ✅ Un premier mini-jeu : le Creuse-Rubis du forain

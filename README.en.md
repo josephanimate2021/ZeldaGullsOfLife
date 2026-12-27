@@ -50,7 +50,7 @@ music. And a seagull who has plenty to say.
 
 ## Play
 
-**[▶ Play: version 1.0.2, the full game](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
+**[▶ Play: version 1.0.3, the full game](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
 (eight islands, eight temples, two hidden dungeons): a patch to apply to your own
 *The Legend of Zelda: Oracle of Ages* (USA) ROM. No ROM is provided.
 
@@ -66,12 +66,12 @@ beach, and the save remembers it (only the very first start is in English).
 <details>
 <summary><b>How to apply the patch</b></summary>
 
-1. Download **one** of the two patches of [version 1.0.2](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest):
+1. Download **one** of the two patches of [version 1.0.3](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest):
    `gulls_of_life.bps` (hearts at the top, as in *Ages*) or
    `gulls_of_life_bottom_bar.bps` (hearts at the bottom, as in *Link's Awakening*).
 2. Have your own *Oracle of Ages* ROM, **USA** version (CRC32 `3800a387`).
 3. Apply the patch with a BPS patcher, for example [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) online.
-4. Play the result (CRC32 `c6ae517c`, or `761885d9` with the bottom bar) in any Game Boy Color emulator.
+4. Play the result (CRC32 `e654822a`, or `56e2568f` with the bottom bar) in any Game Boy Color emulator.
 
 Coming from the demo? Start a new game: an old save can get stuck.
 
@@ -87,6 +87,8 @@ Coming from the demo? Start a new game: an old save can get stuck.
 - A whole floor in the dark, with just a small light
 - Music for every island
 - Hearts at the top or at the bottom of the screen, as you like
+- A full-screen travel menu, with a picture for each island (new in 1.0.3)
+- The names of places can be read on the map, and the bottom bar no longer garbles the inventory (fixed in 1.0.3)
 
 </details>
 
@@ -100,7 +102,7 @@ The full game is out. A bug, an idea? Tell us in the
 - ✅ The first dungeon: a real temple, its key item and its boss
 - ✅ The *Gulls of Life* title screen
 - ✅ English and French, menus included
-- ✅ The full game, version 1.0.2
+- ✅ The full game, version 1.0.3
 - ✅ All eight islands of the archipelago, their dungeons and their bosses
 - ✅ Original music: the title screen, Mist Island, the inn, the Dark Lighthouse, the miniboss and the boss
 - ✅ A first minigame: the fairground man's Rupee Dig

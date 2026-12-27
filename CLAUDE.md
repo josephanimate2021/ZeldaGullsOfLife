@@ -1228,7 +1228,7 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   $4a et music test $4b (un choix +1, -1, Jouer, Fin ; A devant eux : objectAddToAButtonSensitive-
   ObjectList, sinon A sert l'objet de Link), bestiaire $4c (wDisabledObjects bit 2 + collisions des
   ennemis coupées). Test : test_easter.
-- La ROM fait 4 Mo depuis la v1.0 (à 2 Mo, plus aucune musique ne rentrait). Les Corons (music/corons.txt,
+- La ROM fait 4 Mo depuis le 24/10/2026 (à 2 Mo, plus aucune musique ne rentrait). Les Corons (music/corons.txt,
   validés par Denis le 27/12/2026) ont pris le numéro $27 (musRosaDate) : le village goron (1:2a) et la
   mine (5:b2). Encounter (music/encounter.txt) n'est PAS validé : pas dans make_music.SONGS, ne pas le
   mettre sur GitHub.
