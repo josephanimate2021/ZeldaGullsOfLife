@@ -53,9 +53,9 @@ F.SPR = {
 F.SPR_PALETTES = ['kwf', 'kdD', 'kpP', 'kbo', 'kvV', 'kcw', 'kof', 'kwg']
 
 
-def read_art():
+def read_art(fname='voyage.txt'):
     blocks, name = {}, None
-    for line in open(os.path.join(ROOT, 'art', 'voyage.txt'), encoding='utf-8').read().split('\n'):
+    for line in open(os.path.join(ROOT, 'art', fname), encoding='utf-8').read().split('\n'):
         if line.startswith('@'):
             name = line[1:].split()[0]
             blocks[name] = []

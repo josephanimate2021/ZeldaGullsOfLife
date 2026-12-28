@@ -1451,6 +1451,21 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - La carte (Select) : le nom des lieux s'écrivait brun sur brun depuis toujours. TEXTBOXFLAG_MAP
   (textbox.s) prend la palette 1, et make_minimap.py garde du noir et du crème pour le texte.
 
+## Zelda et la musique (28/12/2026)
+- Denis : « à la fin du jeu, un sound test, où on a les musiques qu'on a composées, sur l'île de Marine » ;
+  « c'est Zelda qui doit nous dire si on veut écouter de la musique » ; « il reste une salle cachée, non ? ».
+  Zelda en visite (balladeFin.zeldaVisit, 1:5b) : TX_5c4c, Oui -> la liste en plein écran ; au retour,
+  TX_5c4d (la salle derrière le miroir de Marine, 5:ef) tant que Link n'y est pas entré (ROOMFLAG_VISITED),
+  TX_5c4e ensuite, parmi ses autres répliques. Le music test à numéros de la salle secrète reste.
+- La liste : code/ages/balladeMusiques.s, sous MENU_BALLADE_VOYAGE (la banque 2 est pleine :
+  balladeVoyage.main passe la main si l'objet est INTERAC_BALLADE_CREUSE). 32 noms, une banque par langue,
+  huit places en mémoire vidéo (l'air n dans la place n modulo 8). Les airs, les noms, les dessins :
+  tools/make_musiques.py et art/musiques.txt ; une nouvelle musique oubliée arrête la compilation.
+  Plein : 32 airs, c'est toute la banque (un 33e demande un autre découpage).
+- La musique de l'île de Marine est la Ballade ($44), pas celle de l'île de la Brume ($42) : après l'appel à
+  Zelda, le téléphone remettait la mauvaise. Corrigé.
+- Test : tools/test_musiques.py (fr, en, airs : les 32 joués, chaque nom comparé à la ROM).
+
 ## Dark Link, la fin, le générique (27/12/2026, v1.0.3)
 - Dark Link : 20 coups, puis il devient fou, encore 8 (palette 7 ; ses copies : tools/make_songe.py).
   Battu : Marine, en mouette, rentre dans la tunique de Link, l'escalier, le 8e couplet, l'éclair blanc.

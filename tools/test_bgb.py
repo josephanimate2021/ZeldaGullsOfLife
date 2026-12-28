@@ -28,9 +28,9 @@ BOOT = [900, ('start', 150), ('start', 60), ('a', 60), ('a', 200), ('down', 40),
         ('down', 40), ('a', 80), ('a', 400)] + [('a', 90)] * 8
 
 
-def save(out):
-    """Une sauvegarde : sous l'Arbre-Passage de l'île 8, toutes les îles repérées (après la fin), trois
-    objets. Rend son chemin."""
+def save(out, name='partie', room=0xd9, pos=0x32, link=None):
+    """Une sauvegarde : sous l'Arbre-Passage de l'île 8 (ou dans une autre salle du groupe 1), toutes les
+    îles repérées (après la fin), Zelda invitée, trois objets. Rend son chemin."""
     from debug_menu import Game
     g = Game(ROM)
     m = g.m
@@ -39,12 +39,17 @@ def save(out):
     m[0xc6af], m[0xc68a] = 2, 1             # le bouclier de fer, dans le sac
     m[0xc69a] |= 2
     m[FLAGS + 0x5d // 8] |= 1 << 0x5d % 8   # GLOBALFLAG_BALLADE_FIN : la 9e île
-    g.warp(1, 0xd9, 0x32)
+    m[FLAGS + 0x66 // 8] |= 1 << 0x66 % 8   # GLOBALFLAG_BALLADE_ZELDA : en visite chez Marine
+    g.warp(1, room, pos)
     g.w(60)
     g.text_through()
+    if link:
+        m[0xd00b], m[0xd00d] = link
+        m[0xc689] = 0                       # (rien sur A : BOOT l'appuie huit fois)
+        g.face('up')
     # Où la partie reprendra : ici, tourné vers l'arbre
     y, x = g.link()
-    for k, v in ((RESPAWN, 1), (RESPAWN + 1, 0xd9), (RESPAWN + 3, 0), (RESPAWN + 4, y), (RESPAWN + 5, x)):
+    for k, v in ((RESPAWN, 1), (RESPAWN + 1, room), (RESPAWN + 3, 0), (RESPAWN + 4, y), (RESPAWN + 5, x)):
         m[k] = v
     for b in ('start', 'select'):
         g.pb.button_press(b)
@@ -54,7 +59,7 @@ def save(out):
     g.w(90)
     g.press('down', 20)
     g.press('a', 90)
-    path = os.path.join(out, 'partie.sav')
+    path = os.path.join(out, name + '.sav')
     open(path, 'wb').write(bytes(g.pb.memory[0, 0xa000 + i] for i in range(0x2000)))
     g.pb.stop(save=False)
     return path
@@ -92,16 +97,20 @@ def main():
         roms.append(os.path.join(out, hud + '.gbc'))
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'options.py'), ROM, 'hud=' + hud, roms[-1]],
                        check=True, stdout=subprocess.DEVNULL)
-    sav = save(out)
+    sav, island = save(out), save(out, 'ile', 0x5b, 0x67, (0x68, 0x78))
     bag = [('start', 60), ('a', 30), ('a', 31), ('a', 33), ('b', 30), ('start', 80)]
     travel = [('up', 20), ('a', 90), ('down', 20), ('up', 20), ('up', 20), ('b', 120)]
     steps = [('la partie', [])]
     steps += [('inventaire %d' % n, bag[:n]) for n in range(1, len(bag) + 1)]
     steps += [('la carte', [('select', 90)]), ('un nom sur la carte', [('select', 90), ('a', 60)])]
     steps += [('voyage %d' % (n - 1), travel[:n]) for n in range(2, len(travel) + 1)]
+    first = len(steps)          # (la suite : devant Zelda, sur l'île de Marine ; la liste des musiques)
+    music = [('up', 4)] * 9 + [('a', 120), ('a', 90), ('a', 150), ('down', 20), ('right', 20), ('right', 20), ('up', 20), ('a', 60),
+             ('left', 30), ('b', 150), ('a', 90), ('a', 90)]
+    steps += [('musique %d' % (n - 9), music[:n]) for n in range(10, len(music) + 1)]
     jobs = [(r, k) for k in range(len(steps)) for r in (0, 1)]
     with ThreadPoolExecutor(6) as ex:
-        files = list(ex.map(lambda j: play(roms[j[0]], sav, os.path.join(out, 'b%d_%02d' % j), BOOT + steps[j[1]][1]), jobs))
+        files = list(ex.map(lambda j: play(roms[j[0]], sav if j[1] < first else island, os.path.join(out, 'b%d_%02d' % j), BOOT + steps[j[1]][1]), jobs))
     bad, sheet = [], Image.new('RGB', (163 * len(steps), 146 * 2), 'white')
 
     def count(a, b):

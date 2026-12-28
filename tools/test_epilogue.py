@@ -192,6 +192,8 @@ for _ in range(6):
     g.text_through()
     g.w(70)
 check(flag(0x66), "Zelda invitée sur l'île (GLOBALFLAG_BALLADE_ZELDA)")
+g.w(30)
+check(g.m[MUSIC] == 0x44, "l'appel fini : la musique de l'île (la Ballade ; %02x)" % g.m[MUSIC])
 g.warp(1, 0x5b, 0x45)
 g.settled()
 g.w(60)
