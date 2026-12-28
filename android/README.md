@@ -55,10 +55,10 @@ PATCH=seed.bps APP_ID=com.example.gullsrandomizer APP_NAME="Gulls Randomizer" AP
 | `PATCH` | the BPS patch to put in the app | the patch of the release |
 | `APP_ID` | the app's id: with its own, your app installs next to the official one | `fr.soaresden.gullsoflife` |
 | `APP_NAME` | the name under the icon | Gulls of Life |
-| `APP_VERSION` | the version people see | 1.0.3 |
+| `APP_VERSION` | the version people see | 1.0.4 |
 | `OUT` | the APK to write | in `out/livraisons/` |
 | `KEYSTORE`, `KEYSTORE_PASS_FILE` | your key, and the file that holds its password | `android/cle.jks`, `android/cle.txt` |
-| last number (`1` here) | the version code: Android only updates to the same number or a higher one | 2 |
+| last number (`1` here) | the version code: Android only updates to the same number or a higher one | 3 |
 
 Good to know for a randomizer:
 

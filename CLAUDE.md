@@ -31,7 +31,7 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 ## L'appli Android (`android/`)
 
 - Une page web (`jeu/`) dans une coquille Java ; l'émulateur est binjgb (wasm, MIT). Une seule permission, Internet.
-- `bash android/construire.sh public` → `out/livraisons/GullsOfLife-v1.0.3-android.apk` : sans ROM, elle demande
+- `bash android/construire.sh public` → `out/livraisons/GullsOfLife-v1.0.4-android.apk` : sans ROM, elle demande
   Oracle of Ages (USA) et applique `gulls_of_life.bps`. C'est la seule qu'on publie.
 - Mode d'emploi pour les autres (en anglais, avec les réglages PATCH, APP_ID, KEYSTORE…) : `android/README.md`.
   Les commandes y sont recopiées du script : changer les deux ensemble.
@@ -44,8 +44,6 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   une étiquette `vX.Y.Z` et ce patch, sous ce nom. Les APK d'avant (v1.0.3) ne savent pas le faire : à réinstaller une fois.
 - La version privée part de sa propre ROM : lui faire son patch avec `python tools/make_patch.py depuis ANCIENNE.gbc` et
   joindre `gulls_of_life_depuis_<CRC>.bps` à la version publiée. Garder la ROM mise dans chaque APK privée.
-- **À la prochaine version publiée** : les deux README disent encore « aucune autorisation, n'envoie rien » (vrai pour
-  l'APK v1.0.3) ; écrire qu'elle demande à GitHub s'il y a une nouvelle version, et rien d'autre.
 - `android/cle.jks` et `cle.txt` signent les mises à jour : hors git, à garder. Perdus, plus de mise à jour possible.
 - Pièges de binjgb : `_emulator_delete` efface la ROM (copie neuve à chaque allumage), et il faut `_file_data_delete`
   puis `_free` à chaque instant sauvé.
