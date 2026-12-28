@@ -3,7 +3,7 @@
 # (GLOBALFLAG_BALLADE_FIN). Code : code/ages/balladeFin.s.
 #
 #   5b la maison de Marine (sa porte dd -> 3:2a ; à droite dedans, la maison de Tarkin 3:2b), le téléphone qui appelle Zelda (et Zelda, si on l'a invitée)
-#   5c la plage du volley (le filet : les planches 0e, colonne 4) ; Marine
+#   5c la plage du volley ; Marine (la partie : 3:2c, tools/make_terrain_volley.py)
 #   6b le ponton (le Bateau-Rondin)
 #   6c la plage aux palmiers
 #
@@ -23,15 +23,15 @@ fc 26 bf bf bf bf bf bf bf bf
 fc 26 bf c5 bf bf bf bf c5 bf
 fc 26 bf bf bf bf bf bf bf bf
 
-# --- La plage du volley (nord-est) : le filet (colonne 4), Marine en haut à droite ---
+# --- La plage du volley (nord-est) : du sable nu ; Marine y propose une partie (son écran : 3:2c) ---
 salle 5c decor 18
 fc fc fc fc fc fc fc fc fc fc
 21 21 21 21 21 21 21 21 22 fc
 81 bf bf bf bf bf bf bf 27 fc
-a1 bf bf bf 0e bf bf bf 27 fc
-bf bf bf bf 0e bf bf bf 27 fc
-bf bf bf bf 0e bf bf bf 27 fc
-bf bf bf bf 0e bf bf bf 27 fc
+a1 bf bf bf bf bf bf bf 27 fc
+bf bf bf bf bf bf bf bf 27 fc
+bf bf bf bf bf bf bf bf 27 fc
+bf bf bf bf bf bf bf bf 27 fc
 bf bf bf bf bf bf bf bf 27 fc
 
 # --- Le ponton (sud-ouest) : les planches vers la mer, le Bateau-Rondin à leur droite ---
@@ -82,20 +82,34 @@ b3 c2 c3 a0 a0 a0 a0 a0 a0 b1
 b3 c9 a0 a0 a0 a0 a0 ca ca b1
 ba b2 b2 b2 b2 b2 b2 b2 b2 bb
 
+# --- L'écran du volley : vu de côté, comme Blobby Volley ; dessiné par tools/make_terrain_volley.py (il
+# donne ces rangées et les vérifie). On n'y vient que pour la partie (code/ages/balladeFin.s) ---
+salle 3:2c decor 18
+b0 b0 b0 b0 b0 b0 b0 b0 b0 b0
+b1 b2 b3 b0 b0 b0 b0 b4 b5 b6
+b7 b8 b9 b0 b0 b0 b0 ba bb bc
+bd be 8b 8c 8d 8e 9b 9c 9d 9e
+9f ab ac ab ad ae 70 71 74 76
+77 79 79 79 7a 7b 7d 7e 79 7f
+79 79 79 79 7a 46 79 79 79 79
+79 47 79 79 48 49 4a 79 4b 79
+
 # --- Derrière le miroir de Marine (l'Easter Egg : la bague portée, on fonce dans le miroir de sa
 # maison, code/ages/balladeObjects.s easterMirror) : la salle secrète, comme le reflet de sa maison.
 # Les étagères (en haut, aux coins) : les remerciements ; les deux bustes (1c) : le music test (à
-# gauche) et le sound test (à droite) ; au milieu, le bestiaire (les ennemis du jeu, figés) ; en bas,
-# le miroir qui ramène chez Marine ---
-salle 5:ef decor 2b
+# gauche) et le sound test (à droite). Tout le monde y est (Denis, 28/12/2026), sur des tapis : les
+# habitants des îles, le bestiaire en bas, Marine, Zelda et Tarkin près de la porte à sens unique,
+# en bas à droite (code/ages/balladeFoule.s) ---
+# (la foule et les monstres : des briques du décor 7a, tools/make_foule.py, qui vérifie cette salle)
+salle 5:ef decor 7a
 b8 b0 b0 b0 b0 b0 b0 b0 b0 b0 b0 b0 b0 b0 b9
 b3 6a 5a a0 a0 1c a0 a0 a0 1c a0 a0 6a 5a b1
 b3 6b 6c a0 a0 a0 a0 a0 a0 a0 a0 a0 6b 6c b1
+b3 a0 8b a6 8c a6 a6 99 a6 a6 95 a6 98 a0 b1
+b3 a0 a6 90 a6 8d a6 9c a6 91 a6 9a a6 a0 b1
 b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
+b3 a0 8e a6 96 a6 a6 a6 a6 a6 93 94 a6 a0 b1
+b3 a0 a6 9b a6 a6 8f 92 a6 97 a6 a6 a6 a0 b1
 b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
-b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
-b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
-b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
-b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
-b3 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 a0 b1
+b3 9d 9e 9f a1 a2 a3 a4 a5 a6 a6 a6 a6 a0 b1
 ba b2 b2 b2 b2 b2 b2 b2 b2 b2 b2 b2 b2 b2 bb

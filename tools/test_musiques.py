@@ -5,7 +5,8 @@
 - Haut, Bas (la liste fait le tour), Gauche et Droite (huit d'un coup) : l'air choisi est à l'écran, et
   chaque nom affiché est le bon (la mémoire vidéo est comparée à la ROM) ;
 - A : l'air choisi joue vraiment (le moteur du son lit ses notes), les 32 ;
-- B : l'île revient, sa musique, ses dessins, Link bouge ; Zelda parle de la salle cachée tant que Link
+- B : l'île revient, l'air choisi continue (Denis : « retourner sur l'île et écouter la chanson »), sur
+  la plage et chez Marine, jusqu'à ce qu'on choisisse la Ballade ou qu'on quitte l'île ; ses dessins, Link bouge ; Zelda parle de la salle cachée tant que Link
   n'y est pas allé, plus après.
 
 Usage : python tools/test_musiques.py DOSSIER [fr|en|airs]...   (ROM=chemin pour une autre ROM)
@@ -108,13 +109,13 @@ def visit(out, lang):
     g, m = t.g, t.g.m
     before = bytes(m[0, 0x8000:0x9800]), bytes(m[1, 0x8000:0x9800])
     t.check(m[MUSIC] == ILE, "la musique de l'île (%02x)" % m[MUSIC])
-    t.check(t.talk() == 0x5c4c, 'Zelda propose la musique (%04x)' % g.text)
-    for _ in range(3):
+    t.check(t.talk() == 0x5c5f, 'Zelda présente son carnet de picross, et la musique (%04x)' % g.text)
+    for _ in range(12):
         if not g.wait_until(lambda: g.options_shown() >= 2, 90):
             g.press('a', 4)
     g.w(20)
     t.shoot('1_question', 'Zelda propose')
-    g.choose(1)
+    g.choose(2)
     g.wait_text()
     t.check(g.text in (0x5c0b, 0x5c0c, 0x5c0d, 0x5c0e, 0x5c4d), 'non : une de ses répliques (%04x)' % g.text)
     g.text_through()
@@ -131,8 +132,10 @@ def visit(out, lang):
         g.w(12)
         ok &= t.check((m[CURSOR], m[SCROLL]) == (cursor, scroll) and t.names_right(),
                       '%s x%d : air %d, la liste depuis %d' % (button, times, m[CURSOR], m[SCROLL]))
+    bank, base = sym('musicNumbers')
+    song = m[bank, base + 8]
     g.press('a', 20)
-    t.check(m[PLAYING] == 8 and m[MUSIC] == ILE, "A : l'air 9 joue")
+    t.check(m[PLAYING] == 8 and m[MUSIC] == song, "A : l'air 9 joue")
     g.press('down', 5)
     g.press('down', 20)
     t.shoot('3_ecoute', "un air qu'on écoute")
@@ -149,16 +152,36 @@ def visit(out, lang):
     g.text_through()
     after = bytes(m[0, 0x8000:0x9800]), bytes(m[1, 0x8000:0x9800])
     diff = sum(a != b for x, y in zip(before, after) for a, b in zip(x, y))
-    t.check(m[MUSIC] == ILE and m[VOLUME] == 3, "la musique de l'île est revenue")
-    bank, start = sym('musBalladeThemeStart')
-    playing = t.heard(ILE)[1][0]
-    t.check(playing[0] == bank and playing[1] >= start and playing[1] < start + 0x1000,
-            "... et c'est bien elle qu'on entend (%02x:%04x)" % playing)
+    def plays(want):
+        """C'est lui que le jeu croit jouer, et les notes défilent."""
+        a = t.heard(want)[1]
+        g.w(200)
+        return m[MUSIC] == want and a != t.heard(want)[1]
+
+    t.check(plays(song) and m[VOLUME] == 3, "l'air choisi continue sur l'île ($%02x)" % m[MUSIC])
     t.check(g.where() == (1, 0x5b) and not m[DISABLED], 'Link a la main')
     x = m[0xd00d]
     g.hold('left', 20)
     t.check(m[0xd00d] != x, 'il marche')
     t.shoot('6_retour', "l'île, après (%d octets de dessin changés)" % diff)
+    for room, pos, what in ((0x5c, 0x45, 'le terrain de volley'), (0x32a, 0x55, 'chez Marine'), (0x5b, 0x45, 'la plage')):
+        g.warp(room >> 8 or 1, room & 255, pos)
+        g.settled()
+        g.w(60)
+        g.text_through()
+        t.check(plays(song), "%s : toujours l'air choisi ($%02x)" % (what, m[MUSIC]))
+    # quitter l'île : c'est fini ; et y revenir : sa musique
+    g.warp(1, 0x9a, 0x55)
+    g.settled()
+    g.w(60)
+    t.check(m[MUSIC] not in (song, ILE), "ailleurs : la musique de l'endroit ($%02x)" % m[MUSIC])
+    g.warp(1, 0x5b, 0x45)
+    g.settled()
+    g.w(60)
+    g.text_through()
+    t.check(m[MUSIC] == ILE, "de retour sur l'île : la Ballade ($%02x)" % m[MUSIC])
+    t.zelda = next(p for p in range(0xd040, 0xe000, 0x100)
+                   if m[p] and m[p + 1] == 0xeb and m[p + 2] == 0x24)
     m[ROOM_EF] |= 0x10
     t.open()
     g.press('start', 10)
@@ -168,7 +191,7 @@ def visit(out, lang):
     seen = set()
     for n in range(14):
         t.talk()
-        g.choose(1)
+        g.choose(2)
         g.wait_text()
         seen.add(g.text)
         g.text_through()

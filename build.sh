@@ -21,11 +21,16 @@ export PYTHONUTF8=1
 "$PYTHON" "$ROOT/tools/make_image_fin.py"
 "$PYTHON" "$ROOT/tools/make_voyage.py"
 "$PYTHON" "$ROOT/tools/make_musiques.py"
+"$PYTHON" "$ROOT/tools/make_picross.py"
+
+# La salle secrète et sa foule (art/foule.png) -> le décor 7a
+"$PYTHON" "$ROOT/tools/make_foule.py"
 "$PYTHON" "$ROOT/tools/make_title.py"
 "$PYTHON" "$ROOT/tools/make_menus_fr.py"
 "$PYTHON" "$ROOT/tools/make_blurbs.py"
 "$PYTHON" -W ignore "$ROOT/tools/make_coffres.py"
 "$PYTHON" -W ignore "$ROOT/tools/make_maison_ile.py"
+"$PYTHON" -W ignore "$ROOT/tools/make_terrain_volley.py"
 "$PYTHON" "$ROOT/tools/make_songe.py"
 "$PYTHON" "$ROOT/tools/make_mamono.py"
 "$PYTHON" "$ROOT/tools/make_phare.py"

@@ -7,7 +7,9 @@ oam_link_2.cgb.png ; les poses LINK_ANIMATION_STATE_REVOLVING_DOOR_1-5, tuiles $
 LinkAnimationStateTable, src/code/bank20.asm), mises aux trois couleurs du miroir (la palette 6 des
 sprites, PALH_TERRIER : k noir, r gris acier, w la vitre cyan). Link, dans la vitre, devient un
 reflet ; derrière le panneau de biais, le passage secret est noir. La face du miroir (la vitre et
-son reflet, à la place de la flèche de DX) est dessinée à la main.
+son reflet) est dessinée à la main ; bague au doigt, elle devient la porte à sens unique de DX, avec
+sa flèche (Denis, 28/12/2026 : « que le miroir change de forme pour être comme celui de Zelda DX ») :
+les briques $66 $67 $52 $53 de gfx/dungeons/doors.cgb.png (OneWayArrowObjectIds, src/code/bank0.asm).
 
 Écrit art/miroir.txt (si le désassemblage de DX est là ; sinon le fichier déjà dans le dépôt sert).
 
@@ -17,6 +19,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DX = os.path.join(ROOT, 'LADX-Disassembly-main', 'src', 'gfx', 'characters', 'oam_link_2.cgb.png')
+DOORS = os.path.join(ROOT, 'LADX-Disassembly-main', 'src', 'gfx', 'dungeons', 'doors.cgb.png')
 OUT = os.path.join(ROOT, 'art', 'miroir.txt')
 
 # La face, à la main : le cadre d'acier, la vitre cyan, un reflet en biais
@@ -68,11 +71,25 @@ def dx_frames():
     return out
 
 
+def dx_door():
+    """La face de la porte à sens unique : l'acier (85), la flèche et le liseré (170, 255) cyan."""
+    from PIL import Image
+    im = Image.open(DOORS).convert('L')
+    f = Image.new('L', (16, 16))
+    for k, t in enumerate((0x66, 0x67, 0x52, 0x53)):
+        r, c = divmod(t - 0x40, 16)        # doors.cgb.png : les briques $40 à $7f
+        f.paste(im.crop((c * 8, r * 8, c * 8 + 8, r * 8 + 8)), (k % 2 * 8, k // 2 * 8))
+    m = {0: 'k', 85: 'r', 170: 'w', 255: 'w'}
+    rows = [''.join(m[f.getpixel((x, y))] for x in range(16)) for y in range(16)]
+    # le seuil éclairé de DX (3 lignes blanches) : ici le pied du miroir
+    return ('la porte à sens unique de DX, bague au doigt : la flèche', rows[:13] + FACE[13:])
+
+
 def main():
     if not os.path.exists(DX):
         print('miroir : pas de désassemblage de DX, art/miroir.txt reste tel quel')
         return
-    frames = [('la face du miroir (au repos, et au milieu du tour)', FACE)] + dx_frames()
+    frames = [('la face du miroir (sans la bague)', FACE)] + dx_frames() + [dx_door()]
     lines = ['# Le miroir de Marine, la porte tournante de Link\'s Awakening DX (tools/make_miroir.py : les',
              '# poses de DX aux couleurs du miroir ; la face à la main). Une image 16 x 16 par pose ; l\'image',
              '# n prend les tuiles 4n à 4n+3 (spr_ballade_miroir.png). Palette 6 des sprites (PALH_TERRIER) :',

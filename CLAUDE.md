@@ -1239,10 +1239,10 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   Piège des tests : $d000-$dfff est la WRAM banque 1 ; pendant un texte le jeu en affiche une autre :
   lire g.m[1, adresse].
 - L'Easter Egg (24/10) : la bague portée, on pousse vers le haut contre le miroir de Marine
-  (INTERAC_BALLADE_OBJECT $48, 3:2a) : la salle secrète 5:ef (décor 2b) : remerciements $49, sound test
+  (INTERAC_BALLADE_OBJECT $48, 3:2a) : la salle secrète 5:ef (décor 7a, voir « L'île de Marine, après la
+  fin » du 28/12/2026) : remerciements $49, sound test
   $4a et music test $4b (un choix +1, -1, Jouer, Fin ; A devant eux : objectAddToAButtonSensitive-
-  ObjectList, sinon A sert l'objet de Link), bestiaire $4c (wDisabledObjects bit 2 + collisions des
-  ennemis coupées). Test : test_easter.
+  ObjectList, sinon A sert l'objet de Link), la foule et le bestiaire $4c. Test : test_easter.
 - La ROM fait 4 Mo depuis le 24/10/2026 (à 2 Mo, plus aucune musique ne rentrait). Les Corons (music/corons.txt,
   validés par Denis le 27/12/2026) ont pris le numéro $27 (musRosaDate) : le village goron (1:2a) et la
   mine (5:b2). Encounter (music/encounter.txt) n'est PAS validé : pas dans make_music.SONGS, ne pas le
@@ -1454,9 +1454,12 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 ## Zelda et la musique (28/12/2026)
 - Denis : « à la fin du jeu, un sound test, où on a les musiques qu'on a composées, sur l'île de Marine » ;
   « c'est Zelda qui doit nous dire si on veut écouter de la musique » ; « il reste une salle cachée, non ? ».
-  Zelda en visite (balladeFin.zeldaVisit, 1:5b) : TX_5c4c, Oui -> la liste en plein écran ; au retour,
-  TX_5c4d (la salle derrière le miroir de Marine, 5:ef) tant que Link n'y est pas entré (ROOMFLAG_VISITED),
-  TX_5c4e ensuite, parmi ses autres répliques. Le music test à numéros de la salle secrète reste.
+  Zelda en visite (balladeFin.zeldaVisit, 1:5b) : TX_5c5f (elle présente son carnet, « l'Oracle de la
+  Sagesse », tant qu'aucun picross n'est fini) puis TX_5c4c : Musique, Picross ou Non. Au retour, TX_5c4d (il
+  reste une salle cachée) tant que Link n'est pas entré dans 5:ef (ROOMFLAG_VISITED), TX_5c4e ensuite. Elle ne
+  parle NI de la bague NI du miroir (Denis : « ce serait abusé »). Le music test de la salle secrète reste.
+- B dans la liste : on retourne sur l'île et l'air continue (wBalladeSong ; balladeMusiques.roomMusic le
+  remet à chaque salle qui a la Ballade ; ailleurs, plus rien de choisi).
 - La liste : code/ages/balladeMusiques.s, sous MENU_BALLADE_VOYAGE (la banque 2 est pleine :
   balladeVoyage.main passe la main si l'objet est INTERAC_BALLADE_CREUSE). 32 noms, une banque par langue,
   huit places en mémoire vidéo (l'air n dans la place n modulo 8). Les airs, les noms, les dessins :
@@ -1465,6 +1468,26 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - La musique de l'île de Marine est la Ballade ($44), pas celle de l'île de la Brume ($42) : après l'appel à
   Zelda, le téléphone remettait la mauvaise. Corrigé.
 - Test : tools/test_musiques.py (fr, en, airs : les 32 joués, chaque nom comparé à la ROM).
+
+## L'île de Marine, après la fin (28/12/2026)
+Tout ça se découvre après le générique : jamais d'image ni de texte précis en public.
+- Le volley « façon Blobby Volley » (Denis : « SIMPLE ! », de côté, le filet à mi-écran, un saut flottant) :
+  l'écran 3:2c (tools/make_terrain_volley.py, art/volley.txt), le jeu dans balladeFin.s (volley*). La plume
+  et rien d'autre ; deux touches = faute ; Zelda arbitre sur sa chaise, suit le ballon du regard et se moque ;
+  le score est affiché ; gagner = un bisou de chaque côté, rien d'autre. Gratuit. Les trois jeux de l'île 1,
+  eux, se paient : Creuse et Mamono comme avant, les Lynels 10 rubis.
+- Le picross de Zelda : 20 grilles tirées des sprites du jeu, chacune résoluble sans deviner
+  (tools/make_picross.py le vérifie, LEVELS) ; l'écran, code/ages/balladePicross.s. wBalladePicross ($c5bf) :
+  le nombre de grilles finies (20 et plus : toutes) ; la grille en cours reste en WRAM 2 (w2BalladePicross) tant
+  que la console est allumée. Test : test_picross (les 20 jouées, FR et EN).
+- La bague au doigt : le bruit d'énigme résolue, et le miroir de Marine devient la porte à sens unique de DX
+  (easterMirror, tools/make_miroir.py). Marine donne l'énigme (TX_5c4f).
+- La salle secrète (5:ef, code/ages/balladeFoule.s, tools/make_foule.py, art/foule.png) : tout le monde y est.
+  La foule et les monstres sont peints dans le décor 7a (40 sprites au plus à l'écran), sans doublons : un
+  personnage par dessin (Denis). Marine, Zelda et Tarkin sont animés, à coté de la porte. On arrive en bas à
+  droite. La 1re fois (ROOMFLAG_ITEM de 5:ef) : l'acclamation, « BRAVO! 100 %! », SND_BALLADE_BRAVO ($97).
+  Parler à la foule : un seul objet invisible, qui se met sur la case devant Link (fouleCells).
+- Un nouvel en-tête de palette écrit à la main ($e8 à $ea ici) : l'ajouter à OTHER_HEADERS (make_songe.py).
 
 ## Dark Link, la fin, le générique (27/12/2026, v1.0.3)
 - Dark Link : 20 coups, puis il devient fou, encore 8 (palette 7 ; ses copies : tools/make_songe.py).

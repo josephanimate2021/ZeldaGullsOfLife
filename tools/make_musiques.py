@@ -42,7 +42,7 @@ SONGS = [
     ('MUS_BALLADE_FORGE', 'enclume', 'Forge Endormie', 'Sleeping Forge'),
     ('$13', 'ile5', 'Île des Échos', 'Isle of Echoes'),
     ('$1a', 'bougie', 'Cathédrale des Échos', 'Echo Cathedral'),
-    ('$19', 'raton', 'Chez Tarkin', "Tarkin's house"),
+    ('$19', 'raton', 'Chez Tarkin', "Tarin's house"),
     ('$15', 'ile6', 'Nid des Vents', 'Nest of Winds'),
     ('$14', 'spirale', 'Spirale Céleste', 'Sky Spiral'),
     ('MUS_BALLADE_TEMPETES', 'ocarina', 'Chant des Tempêtes', 'Song of Storms'),

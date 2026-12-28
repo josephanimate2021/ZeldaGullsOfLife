@@ -136,8 +136,9 @@ REEL = [
 # dans NUM_PALETTE_HEADERS. $d5 PALH_OMBRE : l'Ombre de Marine (le Swoop, palette 6 des sprites) ;
 # $d9 PALH_GIVROLIN : Givrolin (le Ramrock, palette 6 des sprites) ; $dc PALH_PHOTO : les photos ;
 # $dd PALH_FANTOME : les fantômes du 4F de la Tour ; $de PALH_LABYRINTHE : le Labyrinthe des Lynels ;
-# $df PALH_TERRIER : le boss du Terrier des Serpents ; $e0 PALH_ZELDA : Zelda, blonde ; $e7 PALH_DARK_LINK
-OTHER_HEADERS = (0xd5, 0xd9, 0xdc, 0xdd, 0xde, 0xdf, 0xe0, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7)
+# $df PALH_TERRIER : le boss du Terrier des Serpents ; $e0 PALH_ZELDA : Zelda, blonde ; $e7 PALH_DARK_LINK ;
+# $e8 PALH_BALLADE_VOLLEY, $e9 PALH_BALLADE_BALL : le volley de l'île de Marine ; $ea PALH_BALLADE_FOULE : la salle secrète
+OTHER_HEADERS = (0xd5, 0xd9, 0xdc, 0xdd, 0xde, 0xdf, 0xe0, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe8, 0xe9, 0xea)
 BEGIN, END = '; BALLADE-SONGE-DEBUT (tools/make_songe.py)', '; BALLADE-SONGE-FIN'
 
 

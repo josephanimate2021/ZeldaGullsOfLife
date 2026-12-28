@@ -5,8 +5,8 @@
   huitième couplet ; Zelda s'endort ; fondu : la plage du réveil (1:aa) ;
 - l'épilogue : Marine humaine ; le générique qui défile, comme dans Link's Awakening ; la dernière
   image (Zelda, Link et Marine, le bisou, FIN, la signature) ; un bouton : retour sur la plage, le jeu continue (GLOBALFLAG_BALLADE_FIN) ;
-- l'île de Marine : le coquillage appelle Zelda ; la maison ; Marine et le volley (le ballon tombe
-  chez Link : point pour Marine ; Link sous le ballon : il le renvoie).
+- l'île de Marine : le coquillage appelle Zelda ; la maison ; Marine et le volley (la partie :
+  tools/test_volley.py).
 
 Usage : python tools/test_epilogue.py DOSSIER_CAPTURES   (ROM=chemin pour une autre ROM)
 """
@@ -224,27 +224,12 @@ g.w(40)
 g.text_through()        # « Volley »
 g.w(30)
 g.text_through()        # les règles
-g.w(30)
-check(g.m[VOLLEY_STATE] == 2, 'la partie commence')
+g.wait_until(lambda: g.m[VOLLEY_STATE] == 4, 300)
+check(g.where() == (3, 0x2c), "l'écran du volley (3:2c)")
+check(g.m[VOLLEY_STATE] == 4, 'la partie commence')
 check(len(objects(0x17)) == 1 and len(objects(0x18)) == 1, 'le ballon, Marine sur le terrain')
 g.shot(os.path.join(OUT, 'f09_volley.png'))
-# Link sous le ballon (il sert) : il le renvoie
-ball = objects(0x17)[0] if objects(0x17) else None
-if ball:
-    g.m[0xd00d] = g.m[obj(ball, 0x0d)]
-    sent = False
-    for _ in range(120):
-        g.w(1)
-        g.m[0xd00d] = min(g.m[obj(ball, 0x0d)], 0x40) if objects(0x17) else g.m[0xd00d]
-        if objects(0x17) and g.m[obj(ball, 0x33)] in (2, 3):
-            sent = True
-            break
-    check(sent, 'Link renvoie le ballon')
-# Puis Link s'écarte : le ballon finit par tomber, un point est marqué
-before = g.m[VOLLEY_SCORE] + g.m[VOLLEY_SCORE + 1]
-g.wait_until(lambda: g.m[VOLLEY_STATE] == 3, 1200)
-check(g.m[VOLLEY_SCORE] + g.m[VOLLEY_SCORE + 1] > before, 'un point (Link %d, Marine %d)' % (g.m[VOLLEY_SCORE], g.m[VOLLEY_SCORE + 1]))
-g.shot(os.path.join(OUT, 'f10_score.png'))
+# (la partie elle-même : tools/test_volley.py)
 # Les habitants ont compris : la veuve Marée (1:74, y $28 x $68)
 g.warp(1, 0x74, 0x44)
 g.settled()

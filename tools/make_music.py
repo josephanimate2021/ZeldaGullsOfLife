@@ -12,6 +12,7 @@ Moteur : une durée = un nombre d'images (60 par seconde) ; `note X N`, `rest N`
 Les carrés jouent les notes à partir de c2, l'onde dès c1 (même nom = même hauteur).
 """
 import os
+import random
 import re
 import sys
 
@@ -155,7 +156,7 @@ ROOM_MUSIC = [
     (5, 0x0b, [0xea]),      # l'arène du Mamono : la Vallée Gerudo, comme chez le forain
     (4, 0x1a, [0xd0, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7]),  # le Terrier des Serpents : la musique de la Cathédrale
     (1, 0x44, [0x5b, 0x5c, 0x6b, 0x6c]),  # le Nid de la Mouette (l'île de Marine) : sa chanson
-    (3, 0x44, [0x2a]),      # et sa maison
+    (3, 0x44, [0x2a, 0x2c]),  # et sa maison, le volley
     (1, 0x28, ILE_OEIL),    # l'Œil de l'Insomnis : la Tour Noire d'Ages (MUS_BLACK_TOWER)
     (0, 0x28, ILE_OEIL),    # et dans le Songe
     # La Tour Sans-Nuit (donjon 8) : la musique gagne un instrument à chaque étage (les cinq niveaux
@@ -288,7 +289,7 @@ def events(name, voice, kind, tokens, bar, tempo):
                 evs.append(('cmd', 'vol', int(m.group(1))))
             elif parts[0] == 'chant':
                 evs.append(('cmd', 'chant', parts[1] == 'mouette'))
-            elif parts[0] in ('duty', 'onde', 'vib', 'detune', 'gate'):
+            elif parts[0] in ('duty', 'onde', 'vib', 'detune', 'gate', 'env'):
                 v = parts[1]
                 if parts[0] in ('onde', 'vib'):
                     v = int(v, 16)
@@ -385,6 +386,8 @@ class Channel:
             self.lines.append('\tduty $%02x' % value)
         elif name == 'vib':
             self.lines.append('\tvibrato $%02x' % value)
+        elif name == 'env':      # la note s'éteint toute seule (une corde pincée) : 1 vite, 7 lentement, 0 tenue
+            self.lines.append('\tenv $0 $%02x' % value)
         elif name == 'detune':
             self.lines.append('\tcmdfd $%02x' % (value & 0xff))
 
@@ -468,7 +471,7 @@ class Channel:
 
     def snapshot(self):
         """Réécrit l'état courant (début de boucle : identique au 1er passage et aux suivants)."""
-        for k in ('vol', 'duty', 'onde', 'vib', 'detune'):
+        for k in ('vol', 'duty', 'onde', 'vib', 'detune', 'env'):
             if k in self.state:
                 self.cmd(k, self.state[k], record=False)
 
@@ -576,6 +579,26 @@ def gull_cry():
                 vol = v
             lines.append('	.db $%02x $%02x $01' % (x >> 8, x & 0xff))
         lines += ['	vol $0', '	.db $00 $00 $%02x' % (14 if rep == 0 else 1)]
+    lines += ['	cmdff', '']
+    return lines
+
+
+def applause():
+    """Les bravos de la salle secrète (SND_BALLADE_BRAVO, code/ages/balladeFoule.s) : une salle qui
+    applaudit, sur le canal de bruit : des claquements brefs (l'enveloppe retombe tout de suite), plus ou
+    moins graves, d'abord isolés, puis serrés ; ils s'espacent à la fin. 200 images."""
+    rng = random.Random(100)
+    lines = ['sndBalladeBravoStart:', '', 'sndBalladeBravoChannel7:']
+    t, last = 0, None
+    while t < 200:
+        swell = min(1, t / 40, (200 - t) / 60)      # la salle s'échauffe, puis se calme
+        length = min(200 - t, rng.choice((1, 1, 2) if swell > 0.6 else (2, 3, 4)))
+        env = max(3, round(3 + 7 * swell) - rng.choice((0, 0, 1, 3))) << 4 | 1
+        if env != last:
+            lines.append('	cmdf0 $%02x' % env)
+            last = env
+        lines.append('	note $%02x $%02x' % (rng.choice((0x24, 0x25, 0x34, 0x34, 0x35, 0x36, 0x44, 0x45)), length))
+        t += length
     lines += ['	cmdff', '']
     return lines
 
@@ -719,6 +742,8 @@ def main():
         print('music/%s : intro %.1f s, boucle %.1f s' % (fname, intro / 60, loop / 60))
     out += ['m_section_superfree Ballade_sndGull', ''] + gull_cry() + ['.ends', '']
     ptr += ['sndBalladeGull:', '\t.db $02', '\t.dw sndBalladeGullChannel2', '\t.db $ff', '']
+    out += ['m_section_superfree Ballade_sndBravo', ''] + applause() + ['.ends', '']
+    ptr += ['sndBalladeBravo:', '\t.db $a7', '\t.dw sndBalladeBravoChannel7', '\t.db $ff', '']
     for path, lines in ((OUT, out), (OUT_PTR, ptr)):
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
             f.write('\n'.join(lines))

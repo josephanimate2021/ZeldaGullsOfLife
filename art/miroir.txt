@@ -3,7 +3,7 @@
 # n prend les tuiles 4n à 4n+3 (spr_ballade_miroir.png). Palette 6 des sprites (PALH_TERRIER) :
 # . transparent  k noir  r gris acier  w la vitre cyan.
 #
-# 0. la face du miroir (au repos, et au milieu du tour)
+# 0. la face du miroir (sans la bague)
 kkkkkkkkkkkkkkkk
 krrrrrrrrrrrrrrk
 krkkkkkkkkkkkkrk
@@ -92,3 +92,21 @@ rrrkkkwwwrrrrrrr
 rwrkkkwwrrwwwwwr
 rwrkkkwrrwwwwwwr
 rwrrrrrrwwwwwwwr
+#
+# 5. la porte à sens unique de DX, bague au doigt : la flèche
+kkkkkkkkkkkkkkkk
+kwrrrrrrrrrrrrwk
+kwrrrrrwwrrrrrwk
+kwrrrrwwwwrrrrwk
+kwrrrwwwwwwrrrwk
+kwrrwwwrrwwwrrwk
+kwrrwwrrrrwwrrwk
+kwrrwrrrrrrwrrwk
+kwrrrrrrrrrrrrwk
+kwrrrrrrrrrrrrwk
+kwrrrrrrrrrrrrwk
+kwrrrrrrrrrrrrwk
+kwwwwwwwwwwwwwwk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+.kkkkkkkkkkkkkk.
