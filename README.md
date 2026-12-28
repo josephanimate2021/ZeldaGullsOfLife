@@ -76,7 +76,7 @@ anglais).
 3. Jouer ! La partie reprend là où on s'est arrêté, et la mouette ouvre le menu : quatre places pour sauver n'importe où.
 
 L'appli ne demande aucune autorisation et n'envoie rien. L'émulateur est
-[binjgb](https://github.com/binji/binjgb), de Ben Smith (licence MIT) ; le code est dans [`android/`](android).
+[binjgb](https://github.com/binji/binjgb), de Ben Smith (licence MIT) ; le code et le [guide de fabrication](android/README.md) (en anglais) sont dans [`android/`](android).
 
 ### Sur ordinateur ou sur console
 

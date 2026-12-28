@@ -74,7 +74,7 @@ beach, and the save remembers it (only the very first start is in English).
 3. Play! The game picks up right where you stopped, and the seagull opens the menu: four slots to save anywhere.
 
 The app asks for no permission and sends nothing. The emulator is
-[binjgb](https://github.com/binji/binjgb), by Ben Smith (MIT license); the code is in [`android/`](android).
+[binjgb](https://github.com/binji/binjgb), by Ben Smith (MIT license); the code and the [build guide](android/README.md) are in [`android/`](android).
 
 ### On a computer or a console
 

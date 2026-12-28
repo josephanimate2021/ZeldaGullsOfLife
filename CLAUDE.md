@@ -30,6 +30,8 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - Une page web (`jeu/`) dans une coquille Java sans aucune permission ; l'émulateur est binjgb (wasm, MIT).
 - `bash android/construire.sh public` → `out/livraisons/GullsOfLife-v1.0.3-android.apk` : sans ROM, elle demande
   Oracle of Ages (USA) et applique `gulls_of_life.bps`. C'est la seule qu'on publie.
+- Mode d'emploi pour les autres (en anglais, avec les réglages PATCH, APP_ID, KEYSTORE…) : `android/README.md`.
+  Les commandes y sont recopiées du script : changer les deux ensemble.
 - `bash android/construire.sh prive` → `…-PRIVE.apk` : le jeu est dedans, donc une ROM complète. Jamais en ligne.
 - Une nouvelle version du jeu : changer `VERSION` dans le script et augmenter le numéro par défaut. Les instants
   sauvés portent le total de contrôle de la ROM : ils ne se rechargent pas dans une autre version, la partie, si.
