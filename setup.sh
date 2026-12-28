@@ -12,6 +12,7 @@ export PATH="/c/msys64/mingw64/bin:/c/msys64/usr/bin:$PATH"
 if [ ! -d "$ROOT/oracles-disasm" ]; then
     git clone -b hack/gulls-of-life https://github.com/soaresden/oracles-disasm.git "$ROOT/oracles-disasm"
     cd "$ROOT/oracles-disasm"
+    git checkout 350730a
     # tools/aux : nom réservé sous Windows, inutile pour compiler
     git sparse-checkout set --no-cone '/*' '!/tools/aux/'
     git remote add upstream https://github.com/Stewmath/oracles-disasm.git
