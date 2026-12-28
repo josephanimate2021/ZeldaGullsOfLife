@@ -1,6 +1,6 @@
 """Le générique de fin qui défile, comme celui de Link's Awakening (Denis : « pas de barre de
 texte ! ») : story/generique.txt -> les tuiles et la carte de CUTSCENE_BALLADE_GENERIQUE
-(code/ages/cutscenes/generique.s).
+(code/ages/cutscenes/generique.s). Et le second, la vraie fin (story/generique2.txt), sur le même écran.
 
 - Les lettres : la police du jeu (oracles-disasm/gfx/common/gfx_font.png, 8 x 16 : deux tuiles,
   le haut et le bas), une lettre par colonne de 8 pixels, chaque ligne centrée sur les 20
@@ -15,8 +15,8 @@ texte ! ») : story/generique.txt -> les tuiles et la carte de CUTSCENE_BALLADE_
 
 Usage : python tools/make_credits.py   (lancé par build.sh)
 Sortie : oracles-disasm/code/ages/balladeCreditsData.s (les palettes des rangées, les constantes),
-balladeCreditsTiles.s (les tuiles), balladeCreditsMapFr.s, balladeCreditsMapEn.s (les cartes) : ces
-trois-là en sections alignées sur 16 octets (la copie DMA du GBC ignore les 4 bits bas de la source).
+balladeCreditsTiles.s (les tuiles), balladeCreditsMapFr.s, MapEn, MapFr2, MapEn2 (les cartes) : ceux-là
+en sections alignées sur 16 octets (la copie DMA du GBC ignore les 4 bits bas de la source).
 """
 import os
 import re
@@ -44,9 +44,9 @@ SPECIAL = dict(zip("ÀÂÄÆÇÈÉÊËÎÏÑÖŒÙÛÜàâäæçèéêëîïñö
                     0xab, 0xac, 0xad, 0xae, 0xaf, 0xb0]))
 
 
-def read_credits():
+def read_credits(name):
     langs, cur = {}, None
-    for line in open(os.path.join(ROOT, 'story', 'generique.txt'), encoding='utf-8'):
+    for line in open(os.path.join(ROOT, 'story', name), encoding='utf-8'):
         line = line.rstrip('\n')
         if line.startswith('#'):
             continue
@@ -84,7 +84,9 @@ def main():
         return 0x80 + index[t]
 
     out = {}
-    for lang, lines in read_credits().items():
+    # (le premier : fr, en ; le second, la vraie fin : fr2, en2)
+    texts = [(lang + n, lines) for n in ('', '2') for lang, lines in read_credits('generique%s.txt' % n).items()]
+    for lang, lines in texts:
         rows, pals = [[0x80] * 32 for _ in range(SCREEN_ROWS)], [0] * SCREEN_ROWS
         for entry in lines:
             top, bottom = [0x80] * 32, [0x80] * 32
@@ -133,7 +135,8 @@ def main():
         digits += [tile(t), tile(b)]
     assert len(tiles) <= 128, 'trop de tuiles : %d' % len(tiles)
     # (generique.s prend la vitesse du français pour les deux langues)
-    assert len({v[3] for v in out.values()}) == 1, 'les deux langues doivent défiler à la même vitesse'
+    for n in ('', '2'):
+        assert out['fr' + n][3] == out['en' + n][3], 'les deux langues doivent défiler à la même vitesse'
 
     head = ['; Généré par tools/make_credits.py depuis story/generique.txt (ne pas modifier à la main) :',
             '; le générique qui défile (code/ages/cutscenes/generique.s).',

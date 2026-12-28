@@ -19,6 +19,7 @@ export PYTHONUTF8=1
 "$PYTHON" "$ROOT/tools/make_photos.py"
 "$PYTHON" "$ROOT/tools/make_credits.py"
 "$PYTHON" "$ROOT/tools/make_image_fin.py"
+"$PYTHON" "$ROOT/tools/make_image_merci.py"
 "$PYTHON" "$ROOT/tools/make_voyage.py"
 "$PYTHON" "$ROOT/tools/make_musiques.py"
 "$PYTHON" "$ROOT/tools/make_picross.py"

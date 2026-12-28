@@ -85,7 +85,9 @@ def check_songs():
     for n in used:
         assert n in ours, '$%02x : pas un de nos airs' % n
     heard = {ours[n] for n in used}
-    missing = {v for v in ours.values() if v not in heard and not v.startswith('musBalladeRythme')}
+    # (la fête de la salle secrète et le second générique : on ne les entend que là-bas)
+    missing = {v for v in ours.values() if v not in heard and not v.startswith('musBalladeRythme')
+               and v not in ('musBalladeGenerique2', 'musBalladeFete')}
     assert not missing, 'pas dans la liste : %s' % ', '.join(sorted(missing))
     return used
 

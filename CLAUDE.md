@@ -1492,12 +1492,24 @@ Tout ça se découvre après le générique : jamais d'image ni de texte précis
   le nombre de grilles finies (20 et plus : toutes) ; la grille en cours reste en WRAM 2 (w2BalladePicross) tant
   que la console est allumée. Test : test_picross (les 20 jouées, FR et EN).
 - La bague au doigt : le bruit d'énigme résolue, et le miroir de Marine devient la porte à sens unique de DX
-  (easterMirror, tools/make_miroir.py). Marine donne l'énigme (TX_5c4f).
-- La salle secrète (5:ef, code/ages/balladeFoule.s, tools/make_foule.py, art/foule.png) : tout le monde y est.
-  La foule et les monstres sont peints dans le décor 7a (40 sprites au plus à l'écran), sans doublons : un
-  personnage par dessin (Denis). Marine, Zelda et Tarkin sont animés, à coté de la porte. On arrive en bas à
-  droite. La 1re fois (ROOMFLAG_ITEM de 5:ef) : l'acclamation, « BRAVO! 100 %! », SND_BALLADE_BRAVO ($97).
+  (easterMirror, tools/make_miroir.py) : le miroir disparaît, la silhouette apparaît. L'énigme : TX_5c4f.
+- La salle secrète (5:ef, code/ages/balladeFoule.s, tools/make_foule.py, art/foule.png) : une plage au
+  coucher du soleil, un feu de camp, tout le monde autour. Les habitants sont peints dans le décor 7a, sans
+  doublons ; Marine, Zelda et Tarkin sont animés, au bord de l'eau. On arrive en bas à droite, par la porte de
+  la palissade. La 1re fois (ROOMFLAG_ITEM de 5:ef) : Link va près du feu, l'acclamation (TX_5c5b,
+  SND_BALLADE_BRAVO $97), puis les trois racontent l'histoire de Soaresden (ses mots, romancés :
+  TX_5c75-5c82, balladeFoule.tellLines), et le dernier mot (TX_5c72, ou 5c73 s'il reste des picross à Zelda).
   Parler à la foule : un seul objet invisible, qui se met sur la case devant Link (fouleCells).
+- Sa musique : la fête (MUS_BALLADE_FETE $24, music/fete.txt, une polka à nous).
+- La question de Marine (TX_5c5c). Non : elle fait semblant d'effacer la sauvegarde, sur la musique du Veilleur
+  Creux ($45), et avoue : une blague, RIEN ne doit toucher la sauvegarde (test_easter le vérifie). Oui : le
+  second générique, la vraie fin (cutscenes/generique.s, isSecond : même cinématique, autre texte
+  story/generique2.txt, autre musique $29 music/generique2.txt, autre image).
+- L'image du second générique : fournie par Denis ; art/image_merci.png en est la version Game Boy Color
+  (160 x 176, huit palettes : art/image_merci_palettes.txt), tools/make_image_merci.py la convertit. 360 tuiles
+  (les deux banques de la VRAM) ; la caméra descend (« Merci! », signé Soaresden) puis remonte (« FIN! (Je
+  jure) »). L'image du premier générique (tools/make_image_fin.py) reste au premier, avec « FIN? ».
+- hexToDec rend les unités dans a et les dizaines dans c : pour \\num1, `swap c / or c` au-delà de 9.
 - Un nouvel en-tête de palette écrit à la main ($e8 à $ea ici) : l'ajouter à OTHER_HEADERS (make_songe.py).
 
 ## Dark Link, la fin, le générique (27/12/2026, v1.0.3)

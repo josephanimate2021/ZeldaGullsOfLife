@@ -4,12 +4,13 @@ assis au bord de l'îlot de la Mouette, de dos, regardent le soleil se coucher ;
 passe, en nuage. Une image de 160 x 144 aux vraies limites de la Game Boy Color :
 - le décor : huit palettes de quatre couleurs, une par tuile de 8 x 8 (choisie toute seule ; une
   tuile qui demande trop de couleurs prend les plus proches, et le script le dit) ;
-- Link, Marine (deux poses : droite, puis la tête sur l'épaule de Link), les mouettes, FIN / END :
+- Link, Marine (deux poses : droite, puis la tête sur l'épaule de Link), les mouettes, « FIN? » :
   des sprites de 8 x 16 (art/image_fin.txt), trois couleurs chacun, dix par ligne au plus.
 
-Écrit dans oracles-disasm :
-- gfx_compressible/ages/gfx_fin_1-3.png, map_fin.bin, flg_fin.bin, spr_fin.png (GFXH_IMAGE_FIN) ;
-- code/ages/balladeImageFinData.s : les palettes et les listes de sprites.
+(Le second générique a la sienne : tools/make_image_merci.py, qui se sert de ce fichier.)
+
+Écrit dans oracles-disasm/code/ages : balladeImageFin.s (les tuiles, la carte), balladeImageFinData.s
+(les palettes et les listes de sprites).
 
 Usage : python tools/make_image_fin.py [APERCU.png]   (lancé par build.sh)
 """
@@ -283,8 +284,20 @@ LETTERS = {     # la signature (l'écriture : 8 lignes de haut, posée sur la de
     'i': ['.', 'w', '.', 'w', 'w', 'w', 'w', 'w'],
     'n': ['....', '....', '....', 'www.', 'w..w', 'w..w', 'w..w', 'w..w'],
     'e': ['....', '....', '....', '.ww.', 'w..w', 'wwww', 'w...', '.www'],
+    's': ['...', '...', '...', '.ww', 'w..', '.w.', '..w', 'ww.'],
+    'w': ['.....', '.....', '.....', 'w...w', 'w...w', 'w.w.w', 'w.w.w', '.w.w.'],
+    'u': ['....', '....', '....', 'w..w', 'w..w', 'w..w', 'w..w', '.www'],
+    'j': ['..', '.w', '..', '.w', '.w', '.w', '.w', 'w.'],
+    'J': ['...w', '...w', '...w', '...w', '...w', '...w', 'w..w', '.ww.'],
+    'I': ['www', '.w.', '.w.', '.w.', '.w.', '.w.', '.w.', 'www'],
+    '(': ['.w', 'w.', 'w.', 'w.', 'w.', 'w.', 'w.', '.w'], ')': ['w.', '.w', '.w', '.w', '.w', '.w', '.w', 'w.'],
+    ' ': ['..'] * 8,
     '♥': ['.......', '.ff.ff.', 'fwfffff', 'fffffff', 'fffffff', '.fffff.', '..fff..', '...f...'],
 }
+
+
+def handwriting(text):
+    return outline(['.'.join(LETTERS[c][y] for c in text) for y in range(len(LETTERS['M']))])
 
 
 def signature(text):
@@ -298,6 +311,35 @@ def signature(text):
     ink = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
     return [''.join(c if c != '.' else 'k' if any((x + dx, y + dy) in ink for dx, dy in near) else '.'
                     for x, c in enumerate(r)) for y, r in enumerate(rows)]
+
+
+# Les mots de la fin, en or, en haut de l'image (Denis, 28/12/2026) : « FIN? » après le boss ; et, après le
+# second générique, « FIN! », avec « (Je jure) » dessous, à la main (tools/make_image_merci.py)
+CAPITALS = {
+    'F': ['######', '######', '##....', '##....', '#####.', '#####.', '##....', '##....', '##....'],
+    'I': ['##'] * 9,
+    'N': ['##..##', '###.##', '###.##', '######', '######', '##.###', '##.###', '##..##', '##..##'],
+    'T': ['######', '######'] + ['..##..'] * 7,
+    'H': ['##..##'] * 3 + ['######'] * 2 + ['##..##'] * 4,
+    'E': ['######', '######', '##....', '#####.', '#####.', '##....', '##....', '######', '######'],
+    'D': ['#####.', '######'] + ['##..##'] * 5 + ['######', '#####.'],
+    '?': ['.####.', '######', '##..##', '....##', '...##.', '..##..', '..##..', '......', '..##..'],
+    '!': ['##'] * 6 + ['..', '##', '##'], ' ': ['...'] * 9,
+}
+
+
+def outline(rows):
+    """Le même dessin, avec un contour sombre tout autour."""
+    rows = ['.' + r + '.' for r in ['.' * len(rows[0])] + rows + ['.' * len(rows[0])]]
+    ink = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
+    return [''.join(c if c != '.' else 'k' if any((x + dx, y + dy) in ink for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                    else '.' for x, c in enumerate(r)) for y, r in enumerate(rows)]
+
+
+def capitals(text):
+    # (en bas de ses sprites, hauts de 16 : ceux de la ligne d'en dessous commencent juste après)
+    return ['.'] * 5 + outline([' '.join(CAPITALS[c][y] for c in text).replace(' ', '.').replace('#', 'D' if y < 4 else 'd')
+                    for y in range(9)])
 
 
 def main():
@@ -376,8 +418,13 @@ def main():
              # ... puis un bisou (Denis : « comme l'artwork de Peach »)
              'bisou': spr.layout(art['fleur'], fx - 6, fy + 5) + leaning(5, 3, art['marine_bisou']) + link,
              'coeur': spr.layout(art['coeur'], 0, 0), 'note': spr.layout(art['note'], 0, 0),
-             'fin': spr.layout(art['fin'], 68, 129), 'end': spr.layout(art['end'], 68, 129),
              'gull1': spr.layout(art['gull1'], 0, 0), 'gull2': spr.layout(art['gull2'], 0, 0)}
+    # Les mots de la fin : leurs tuiles à part, dans l'autre banque de la VRAM (attribut bit 3)
+    letters = Sprites()
+
+    def words(rows, y):
+        return [(sy, sx, t, p | 8) for sy, sx, t, p in letters.layout(rows, (W - max(map(len, rows))) // 2, y)]
+    lists.update({'fin': words(capitals('FIN?'), -2), 'end': words(capitals('THE END?'), -2)})
     # La signature, qui s'écrit : un sprite de plus à chaque fois
     for lang, name in (('Fr', '♥Marine'), ('En', '♥Marin')):
         rows = signature(name)
@@ -399,10 +446,10 @@ def main():
                 im.putpixel((n % 20 * 8 + i % 8, n // 20 * 8 + i // 8), RGB[PALETTES[p][c]])
         for name, dx, dy in what:
             for y, x, t, p in reversed(lists[name]):
-                for i, c in enumerate(spr.tiles[t // 2]):
+                for i, c in enumerate((letters if p & 8 else spr).tiles[t // 2]):
                     X, Y = x + i % 8 + dx, y + i // 8 + dy
                     if c and 0 <= X < W and 0 <= Y < H:
-                        im.putpixel((X, Y), SPR[SPR_PALETTES[p][c - 1]])
+                        im.putpixel((X, Y), SPR[SPR_PALETTES[p & 7][c - 1]])
         return im
     # Pour le jeu (code/ages/cutscenes/generique.s) : les tuiles, la carte, les attributs, alignés sur
     # 16 octets (copie DMA) ; les couleurs ; les sprites
@@ -422,7 +469,7 @@ def main():
     # 1re a le numéro $80 ; attribut bit 3 : la banque)
     grid = [[(tilemap[y * 20 + x] ^ 0x80 if k == 0 else attrs[y * 20 + x] | 8) if x < 20 else 8 * k
              for y in range(18) for x in range(32)] for k in (0, 1)]
-    assert len(tiles) <= 256 and len(spr.tiles) <= 64 and max(attrs) < 8
+    assert len(tiles) <= 256 and len(spr.tiles) <= 64 and len(letters.tiles) <= 64 and max(attrs) < 8
     L = ['; Généré par tools/make_image_fin.py (ne pas modifier à la main) : la dernière image du jeu, dans une',
          '; section alignée sur 16 octets (copiée par DMA)', '', 'imageFinTiles:']
     for t in tiles:
@@ -431,12 +478,17 @@ def main():
     L += ['imageFinSprites:']
     for t in spr.tiles:
         L += db(rows2bpp(t), 32)
+    L += ['imageFinLetters:']
+    for t in letters.tiles:
+        L += db(rows2bpp(t), 32)
     L += ['imageFinMap:'] + db(grid[0], 32) + ['imageFinAttributes:'] + db(grid[1], 32)
+    L += ['imageFinBlank: ; les attributs d\'un écran uni (generique.s, @white)', '\t.dsb %d $0a' % (18 * 32)]
     dest = os.path.join(ROOT, 'oracles-disasm', 'code', 'ages')
     open(os.path.join(dest, 'balladeImageFin.s'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
     L = ['; Généré par tools/make_image_fin.py (ne pas modifier à la main) : les couleurs et les sprites de la',
          '; dernière image (inclus par code/ages/cutscenes/generique.s)',
          '.define IMAGE_FIN_SPRITE_BLOCKS %d ; les tuiles des sprites (blocs de 16 octets)' % (len(spr.tiles) * 2),
+         '.define IMAGE_FIN_LETTER_BLOCKS %d ; celles des mots de la fin' % (len(letters.tiles) * 2),
          '', '; Les 8 palettes du décor, puis celles des sprites (la couleur 0 : transparente)', 'imageFinPalettes:']
     L += ['\t.dw ' + ' '.join(rgb15(RGB[c]) for c in p) for p in PALETTES]
     L += ['\t.dw $0000 ' + ' '.join(rgb15(SPR[c]) for c in p) for p in SPR_PALETTES]

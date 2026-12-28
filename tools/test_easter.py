@@ -4,9 +4,11 @@
   unique de DX (sa flèche) ; bague retirée, un miroir ; salle déjà vue : la porte tout de suite ;
 - la bague Easter Egg portée, on fonce dans le miroir de la maison de Marine (3:2a) : la salle secrète
   (5:ef) ; sans elle, ce n'est qu'un miroir ;
-- on y arrive en bas à droite, devant la porte ; la 1re fois, l'acclamation (« BRAVO! 100 %! »), pas la 2e ;
-- tout le monde parle (la foule du décor, les monstres, Marine, Zelda, Tarkin) ;
-- les remerciements (l'étagère), le music test (+1 puis Jouer : la musique change) ;
+- la 1re fois : Link va près du feu, l'acclamation (« BRAVO! 100 %! »), l'histoire de Soaresden, le dernier
+  mot ; pas la 2e ; la musique de la fête ;
+- tout le monde parle (la foule du décor, Marine, Zelda, Tarkin), le panneau, le music test ;
+- la question de Marine : non, elle « efface » la sauvegarde sur une musique de boss (RIEN n'y touche) ; oui,
+  le second générique, et retour à la même place ;
 - la porte du retour, poussée vers le bas : chez Marine.
 
 Usage : python tools/test_easter.py DOSSIER_CAPTURES   (ROM=chemin pour une autre ROM)
@@ -40,6 +42,7 @@ SOLVE, BRAVO = 0x4d, 0x97
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x5c00
 heard = []
+DOOR = (1, 1, 0x18)         # le miroir devenu la porte : sa silhouette
 
 
 def mirror():
@@ -105,9 +108,10 @@ for k in range(6):
     shoot('e01a_bague_%d' % k)
 g.w(20)
 check(heard.count(SOLVE) == 1, "la bague au doigt : le bruit d'énigme résolue, une fois (%d)" % heard.count(SOLVE))
-check(mirror() == (1, 1, 0x14), 'le miroir est la porte de DX : %s' % (mirror(),))
+g.w(60)
+check(mirror() == DOOR, 'le miroir est la porte de DX : %s' % (mirror(),))
 g.m[ACTIVE] = 0xff
-g.w(20)
+g.w(90)
 check(mirror() == (1, 0, 0) and g.where() == (3, 0x2a), 'la bague retirée : un miroir')
 # on entre, la bague déjà au doigt, la salle secrète jamais vue : le bruit, une fois arrivé
 g.warp(3, 0x9e, 0x57)
@@ -118,7 +122,7 @@ heard.clear()
 g.warp(3, 0x2a, 0x26)
 g.settled()
 g.w(120)
-check(heard.count(SOLVE) == 1 and mirror() == (1, 1, 0x14), 'entrer avec la bague : le bruit et la porte %s' % (mirror(),))
+check(heard.count(SOLVE) == 1 and mirror() == DOOR, 'entrer avec la bague : le bruit et la porte %s' % (mirror(),))
 heard.clear()
 g.stand(2, 6)
 through('e01b_tour')
@@ -133,89 +137,121 @@ def wram(name):
     return g.m[Game.symbol(name)[1]]
 
 
-# L'arrivée : la porte tourne, Link est en bas à droite ; puis l'acclamation
-check(g.wait_until(lambda: g.m[0xd01a] & 0x80 and wram('wDisabledObjects') == 0, 200), 'la porte a tourné, Link est là')
-check(link() == (0x98, 0xc8), 'on arrive en bas à droite, devant la porte : %s' % (link(),))
-shoot('e02_arrivee')
-check(g.wait_until(lambda: wram('wBalladeTerrierTmp') == 1, 60) is not False, "la 1re fois : l'acclamation")
-g.w(30)
-shoot('e02a_joie')
+FETE, BOSS, CREDITS = 0x24, 0x45, 0x29
+STORY = [0x5b] + list(range(0x75, 0x83)) + [0x73]       # l'acclamation, l'histoire, le dernier mot (et les picross)
+
+
+def read(limit=170):
+    """Lit tous les textes, jusqu'à ce que plus rien ne s'ouvre ; les numéros, dans l'ordre."""
+    seen, quiet = [], 0
+    while quiet < limit:
+        g.w(1)
+        quiet += 1
+        if g.m[0xcba0]:
+            quiet = 0
+            if not seen or seen[-1] != g.text - BASE:
+                seen.append(g.text - BASE)
+            g.press('a', 8)
+    return seen
+
+
+def sram():
+    return bytes(g.pb.memory[0, a] for a in range(0xa000, 0xc000))
+
+
+# L'arrivée, l'acclamation, l'histoire
+check(g.wait_text(900) and g.text == BASE + 0x5b, 'le texte : « BRAVO! » (%04x)' % g.text)
 check(BRAVO in heard, 'les bravos')
-check(g.wait_text(120) and g.text == BASE + 0x5b, 'le texte : « BRAVO! » (%04x)' % g.text)
+check(link() == (0x78, 0x78), 'Link est près du feu : %s' % (link(),))
 g.w(60)
-shoot('e02b_bravo')
-g.text_through()
-g.w(200)
+shoot('e02_bravo')
+said = read()
+check(said == STORY, "l'histoire, le dernier mot : %s" % ' '.join('%02x' % t for t in said))
+check(wram('wTextNumberSubstitution') == 0x20, 'il reste 20 picross à Zelda (%02x)' % wram('wTextNumberSubstitution'))
 check(wram('wDisabledObjects') == 0 and wram('wBalladeTerrierTmp') == 0, 'elle est finie : Link bouge')
-check(wram('wActiveMusic') == wram('wActiveMusic2'), 'la musique de la salle est revenue')
+check(wram('wActiveMusic') == FETE == wram('wActiveMusic2'), 'la musique de la fête (%02x)' % wram('wActiveMusic'))
 check(SOLVE not in heard, "la salle secrète : pas de bruit d'énigme")
+shoot('e02b_fini')
+
+
+def talk(y, x, way):
+    g.m[0xd00b], g.m[0xd00d] = y, x
+    g.w(2)
+    g.face(way)
+    g.w(4)
+    g.press('a', 6)
+    return g.text - BASE if g.wait_text(60) else None
+
 
 # Tout le monde parle
 CELLS = [(int(a, 16), int(b, 16), c) for a, b, c in re.findall(r'\.db \$(\w\w) \$(\w\w) ; (\w+)', open(os.path.join(
     ROOT, 'oracles-disasm', 'code', 'ages', 'balladeFouleData.s'), encoding='utf-8').read())]
 said = {}
 for yx, n, name in CELLS:
-    y, x = (yx >> 4) * 16 + 8, (yx & 15) * 16 + 8
-    below = yx >> 4 < 9
-    g.m[0xd00b], g.m[0xd00d] = y + (13 if below else -13), x
-    g.w(2)
-    g.face('up' if below else 'down')
-    g.w(4)
-    g.press('a', 6)
-    if g.wait_text(60):
-        said[name] = g.text
+    said[name] = talk((yx >> 4) * 16 + 21, (yx & 15) * 16 + 8, 'up')
     g.text_through()
     g.w(6)
-check(len(CELLS) == 26 and all(said.get(c) == BASE + 0x60 + n for _, n, c in CELLS), 'les %d de la salle parlent, chacun sa réplique' % len(CELLS))
-for k, (x, name) in enumerate(((0xb8, 'Marine'), (0xa8, 'Zelda'), (0x98, 'Tarkin'))):
-    g.m[0xd00b], g.m[0xd00d] = 0x8a, x
-    g.w(2)
-    g.face('down')
-    g.w(30)
-    if k == 1:
-        shoot('e02c_dos')
-    g.press('a', 6)
-    check(g.wait_text(60) and g.text == BASE + 0x5c + k, '%s parle (%04x)' % (name, g.text))
-    if k == 1:
-        g.w(60)
-        shoot('e02d_zelda')
-    g.text_through()
-
-# Les remerciements
-g.stand(3, 1)
-g.face('up')
-g.press('a', 10)
-check(g.wait_text(60), 'l\'étagère : les remerciements')
-shoot('e03_merci')
+wrong = [c for _, n, c in CELLS if said[c] != 0x60 + n]
+check(len(CELLS) == 18 and not wrong, 'les %d de la plage parlent, chacun sa réplique %s' % (len(CELLS), wrong))
+check(talk(0x58, 0x88, 'up') == 0x5e, 'Tarkin parle (%04x)' % g.text)
 g.text_through()
-for _ in range(6):
-    g.w(20)
+# Zelda, 13 picross finis : il en reste 7 ; les 20 : elle ne les réclame plus
+for done, want, left in ((0, 0x74, 0x20), (13, 0x74, 7), (20, 0x5d, None), (39, 0x5d, None)):
+    g.m[Game.symbol('wBalladePicross')[1]] = done
+    check(talk(0x58, 0x68, 'up') == want and left in (None, wram('wTextNumberSubstitution')),
+          'Zelda, %d picross finis (%04x)' % (done, g.text))
     g.text_through()
+    g.w(10)
 
-# Le music test : +1, puis Jouer
-g.stand(2, 5)
-g.face('up')
-g.press('a', 10)
-check(g.wait_text(60), 'le music test')
-shoot('e04_music')
+# Le panneau, le music test
+check(talk(0xa6, 0xd8, 'up') is not None, 'le panneau : les remerciements')
+shoot('e03_merci')
+read(60)
+check(talk(0xa6, 0x18, 'up') is not None, 'le music test')
 g.choose(0, 4)              # +1
 g.w(20)
 g.choose(2, 4)              # Jouer
 g.w(20)
-check(g.m[0xc6bc] != 0 or True, 'Jouer : la musique 2')
 g.choose(3, 4)              # Fin
 g.w(20)
+g.text_through()
+
+# La question : non (la sauvegarde ne bouge pas), puis oui
+before = sram()
+heard.clear()
+check(talk(0x58, 0x78, 'up') == 0x5c, 'Marine pose sa question (%04x)' % g.text)
+g.choose(1)
+said = read()
+check(said == list(range(0x83, 0x8b)), 'non : elle blague : %s' % ' '.join('%02x' % t for t in said))
+tunes = [a for a in heard if a < 0x4c]
+check(tunes == [BOSS, FETE], 'la musique du boss, puis la fête : %s' % ' '.join('%02x' % a for a in tunes))
+check(sram() == before, 'la sauvegarde est intacte')
+check(talk(0x58, 0x78, 'up') == 0x5c, 'elle la repose (%04x)' % g.text)
+place = link()
+g.choose(0)
+said = read(60)
+check(said == [0x8b, 0x8c], 'oui : %s' % ' '.join('%02x' % t for t in said))
+check(g.wait_until(lambda: wram('wActiveMusic') == CREDITS, 600), 'le second générique, sa musique')
+check(g.wait_until(lambda: wram('wCutsceneState') == 5, 6000), 'la photo de famille')
+for name, frames in (('haut', 60), ('merci', 400), ('fin', 380)):
+    g.w(frames)
+    shoot('e04_photo_%s' % name)
+g.w(60)
+g.press('a', 10)
+check(g.wait_until(lambda: wram('wActiveMusic') == FETE, 400), 'un bouton : la fête reprend')
+g.settled()
+g.w(120)
+check(g.where() == (5, 0xef) and abs(link()[0] - place[0]) < 8 and link()[1] == place[1] and wram('wDisabledObjects') == 0,
+      'retour sur la plage, à la même place, Link bouge : %s' % (link(),))
+shoot('e04b_plage')
 
 # Le retour : la porte, poussée vers le bas
-g.text_through()
+heard.clear()
 g.m[0xd00b], g.m[0xd00d] = 0x98, 0xc8
 g.w(4)
 g.face('down')
 g.pb.button_press('down')
-for k in range(6):
-    g.w(12)
-    if k > 2:
-        shoot('e04b_sortie_%d' % k)
+g.w(72)
 g.pb.button_release('down')
 g.w(40)
 g.settled()
@@ -223,12 +259,12 @@ g.w(40)
 check(g.where() == (3, 0x2a), 'la porte du retour : chez Marine')
 g.w(80)
 shoot('e05_retour')
-check(mirror() == (1, 1, 0x14) and SOLVE not in heard, 'chez Marine : la porte est là, plus de bruit')
+check(mirror() == DOOR and SOLVE not in heard, 'chez Marine : la porte est là, plus de bruit %s' % (mirror(),))
 # La 2e fois : plus d'acclamation, et la porte s'ouvre bague au doigt
 g.stand(2, 6)
 heard.clear()
 through()
 g.w(150)
-check(g.where() == (5, 0xef) and link() == (0x98, 0xc8) and BRAVO not in heard and wram('wDisabledObjects') == 0,
+check(g.where() == (5, 0xef) and link()[1] == 0xc8 and BRAVO not in heard and wram('wDisabledObjects') == 0,
       "la 2e fois : en bas à droite, sans l'acclamation %s %s" % (g.where(), link()))
 print('\nTout est bon.' if not errors else '\n%d problème(s)' % len(errors))
