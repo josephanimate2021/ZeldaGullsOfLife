@@ -13,7 +13,9 @@ function appliquerBps(source, patch) {
   const nombre = () => { let n = 0, d = 1; for (;;) { const x = patch[p++]; n += (x & 127) * d; if (x & 128) return n; d *= 128; n += d; } };
   const signe = () => { const n = nombre(); return (n & 1 ? -1 : 1) * Math.floor(n / 2); };
   if (String.fromCharCode(...patch.subarray(0, 4)) !== 'BPS1') throw new Error(dit('patch illisible', 'unreadable patch'));
-  const taille = nombre(), sortie = new Uint8Array(nombre()), fin = patch.length - 12, note = nombre();
+  const taille = nombre(), large = nombre(), fin = patch.length - 12, note = nombre();
+  if (large > 8388608 || crc32(patch.subarray(0, patch.length - 4)) !== u32(patch, fin + 8)) throw new Error(dit('patch abîmé', 'damaged patch'));
+  const sortie = new Uint8Array(large);
   p += note;
   if (taille !== source.length || crc32(source) !== u32(patch, fin)) throw new Error(dit('ce n’est pas la bonne ROM', 'not the right ROM'));
   let o = 0, ds = 0, dc = 0;
@@ -56,11 +58,21 @@ async function fabriquer(rom) {
   return null;
 }
 
-/** Donner le jeu : dedans, gardé d'une autre fois, ou demandé maintenant. */
+/** Les ROM d'un fichier choisi : lui-même, ou celles du zip. */
+async function lesRoms(f) {
+  const o = new Uint8Array(await f.arrayBuffer()), roms = [];
+  if (u32(o, 0) === 0x04034b50) for await (const r of dansLeZip(o)) roms.push(r); else roms.push(o);
+  return roms;
+}
+
+/** Donner le jeu : dedans, gardé d'une autre fois, ou demandé maintenant. `base` est la ROM de départ : c'est
+    sur elle que se posent les mises à jour (maj.js). */
+let base = null;
 async function trouverLeJeu() {
-  const dedans = await prendre('jeu.gbc');
-  if (dedans) return dedans;
-  const gardee = relire('rom'), prete = gardee && await fabriquer(gardee);
+  base = await prendre('jeu.gbc');
+  if (base) return base;
+  base = relire('rom');
+  const prete = base && await fabriquer(base);
   if (prete) return prete;
   $('#premier').hidden = false;
   return new Promise(fini => {
@@ -70,13 +82,13 @@ async function trouverLeJeu() {
       if (!f) return;
       verdict.textContent = dit('Un instant…', 'One moment…');
       try {
-        const o = new Uint8Array(await f.arrayBuffer()), roms = [];
+        const roms = await lesRoms(f);
         champ.value = '';
-        if (u32(o, 0) === 0x04034b50) for await (const r of dansLeZip(o)) roms.push(r); else roms.push(o);
         for (const r of roms) {
           const pret = await fabriquer(r);
           if (!pret) continue;
           if (!boite.ecrire('rom', enTexte(r))) dire('Pas assez de place : il faudra la redonner la prochaine fois');
+          base = r;
           $('#premier').hidden = true;
           fini(pret); return;
         }

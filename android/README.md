@@ -68,6 +68,9 @@ Good to know for a randomizer:
   games apart. If it doesn't change, a slot saved in one seed can be loaded in another.
 - **The game's own save file is shared** by every seed installed under the same app id. After installing a new seed, start a
   new file in the game, or clear the app's data in Android first.
+- **Your app doesn't look for updates.** The official app asks GitHub whether a newer version of *Gulls of Life* is out and
+  downloads its patch (`jeu/maj.js`). It only does so when `assets/jeu/version.txt` exists, and the script leaves that file
+  out as soon as you set `PATCH` or `APP_ID`.
 - **`construire.sh prive`** puts a whole ROM in the app (`ROM=game.gbc`). Never share that one.
 
 ## A new seed without rebuilding

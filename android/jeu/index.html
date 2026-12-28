@@ -21,9 +21,14 @@
     <button id="reprendre" class="gros" data-en="Resume">Reprendre</button>
     <div id="places"></div>
     <div class="rang"><button id="son"></button><button id="vibre"></button></div>
+    <div id="maj" hidden>
+      <button id="majfaire"></button>
+      <p data-en="First, save your game inside the game itself: that save follows you. The four slots above stay with the current version.">D’abord, enregistre ta partie dans le jeu lui-même : elle te suit. Les quatre places du dessus, elles, restent à la version actuelle.</p>
+    </div>
+    <button id="majretour" hidden></button>
     <button id="zero" data-en="Restart the game">Redémarrer le jeu</button>
     <p data-en="Leave whenever you like: the game picks up right where you stopped.">Quitte quand tu veux : le jeu reprend tout seul là où tu t’es arrêté.</p>
-    <p class="petit" data-en="A game by soaresden. Emulator: binjgb, © Ben Smith.">Un jeu de soaresden. Émulateur : binjgb, © Ben Smith.</p>
+    <p class="petit"><span id="numero"></span><span data-en="A game by soaresden. Emulator: binjgb, © Ben Smith.">Un jeu de soaresden. Émulateur : binjgb, © Ben Smith.</span></p>
   </div>
 </div>
 <div id="premier" hidden>
@@ -40,6 +45,7 @@
 <script src="langue.js"></script>
 <script src="noyau.js"></script>
 <script src="premier.js"></script>
+<script src="maj.js"></script>
 <script src="appli.js"></script>
 </body>
 </html>

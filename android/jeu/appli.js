@@ -196,6 +196,7 @@ function lireManette() {
 }
 
 /* ---- Les sauvegardes ---- */
+const somme = rom => rom[0x14e].toString(16).padStart(2, '0') + rom[0x14f].toString(16).padStart(2, '0');
 const nomEtat = n => `${n}-${version}`;                 // un instant ne vaut que pour la version du jeu qui l'a fait
 function garderPile() { jeu.pileChange = false; boite.ecrire('pile', enTexte(jeu.pile())); }
 /** L'instant présent, pour reprendre là où on s'est arrêté. */
@@ -249,7 +250,7 @@ function lesPlaces() {
 }
 
 /* ---- La pause ---- */
-function ouvrir() { if (!jeu || !$('#pause').hidden) return; toutLacher(); jeu.arreter(); garderAuto(); lesPlaces(); $('#pause').hidden = false; $('#pause').scrollTop = 0; }
+function ouvrir() { if (!jeu || !$('#pause').hidden) return; toutLacher(); jeu.arreter(); garderAuto(); lesPlaces(); montrerMaj(); $('#pause').hidden = false; $('#pause').scrollTop = 0; }
 function fermer() { $('#pause').hidden = true; if (document.visibilityState === 'visible') jeu.jouer(); }
 let minuterie;
 function dire(texte, bouton, faire) {
@@ -279,8 +280,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('resize', ranger);
 ranger();
 (async () => {
-  const rom = await trouverLeJeu();
-  version = rom[0x14e].toString(16).padStart(2, '0') + rom[0x14f].toString(16).padStart(2, '0');
+  const rom = await mettreAJour(await trouverLeJeu());
+  version = somme(rom);
   jeu = await Noyau.ouvrir(rom, $('#ecran'));
   const pile = relire('pile'), auto = relire(nomEtat('auto'));
   if (pile) jeu.remettrePile(pile);
@@ -290,4 +291,5 @@ ranger();
   setInterval(lireManette, 16);
   setInterval(() => { if (jeu.marche && jeu.pileChange) garderPile(); }, 1500);
   setInterval(() => { if (jeu.marche) garderAuto(); }, 30000);
+  chercherMaj();
 })().catch(e => { $('#mot').textContent = dit('Le jeu ne démarre pas : ', 'The game does not start: ') + e.message; $('#mot').classList.add('vu'); });

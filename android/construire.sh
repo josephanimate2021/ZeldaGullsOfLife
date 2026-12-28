@@ -16,6 +16,7 @@ cd "$(dirname "$0")"
 chemin() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
 SORTE="$1"; NUMERO="${2:-2}"; ESSAI="$3"; VERSION="${APP_VERSION:-1.0.3}"
+A_NOUS=oui; [ -z "$PATCH$APP_ID" ] || A_NOUS=   # un autre jeu, une autre appli : pas nos mises à jour
 [ "$SORTE" = private ] && SORTE=prive
 [ "$SORTE" = prive ] || [ "$SORTE" = public ] || arret "Usage: bash android/construire.sh public|prive [version code]"
 case "$NUMERO" in *[!0-9]*) arret "Le numéro doit être un nombre / the version code must be a number: $NUMERO";; esac
@@ -53,6 +54,10 @@ else
   [ -f "$PATCH" ] && [ "$(head -c 4 "$PATCH")" = BPS1 ] || arret "Pas un patch BPS / not a BPS patch: $PATCH"
   cp "$PATCH" "$T/assets/jeu/gulls.bps"
 fi
+
+# La version : l'appli demande à GitHub s'il y en a une plus récente (jeu/maj.js). Sans ce fichier, elle ne demande rien.
+rm -f "$T/assets/jeu/version.txt"
+[ -z "$A_NOUS" ] || printf '%s' "$VERSION" > "$T/assets/jeu/version.txt"
 
 # Le nom affiché
 if [ -n "$APP_NAME" ]; then

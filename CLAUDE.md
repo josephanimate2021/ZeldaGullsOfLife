@@ -17,6 +17,9 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - `python tools/play.py "SCENARIO" DOSSIER` : PyBoy avec `sound_emulated=True` (obligatoire).
   Nouvelle partie depuis le boot : `w900 start w120 start w60 a w60 a w80 a w10 start w20 a w60 a w60 a`
   (titre, fichier 1, NEW GAME, nom « A », OK, vitesse du texte).
+- Un gel au hasard (PyBoy ne rend plus la main) : regarder les piles des fils (include/wram.s, wThread*Stack). Celle des
+  textes débordait sur celle du jeu quand le son et l'affichage l'interrompaient ensemble (28/12/2026, agrandie). Pire cas :
+  sa profondeur + 58 octets. Un crochet (hook_register) sur une étiquette de données change le jeu : fausses pistes.
 - Adresses RAM : `oracles-disasm/ages.sym` (ex. w1Link=$d000, wcc50=$cc50, wDisabledObjects=$cc8a).
 - La Retroid de Denis (Batocera) : `python tools/retroid.py` copie sa sauvegarde (.srm), ses save
   states et leurs images dans retroid/ à la racine (dernier/ + une copie datée ; pas dans git) et fait
@@ -27,7 +30,7 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 
 ## L'appli Android (`android/`)
 
-- Une page web (`jeu/`) dans une coquille Java sans aucune permission ; l'émulateur est binjgb (wasm, MIT).
+- Une page web (`jeu/`) dans une coquille Java ; l'émulateur est binjgb (wasm, MIT). Une seule permission, Internet.
 - `bash android/construire.sh public` → `out/livraisons/GullsOfLife-v1.0.3-android.apk` : sans ROM, elle demande
   Oracle of Ages (USA) et applique `gulls_of_life.bps`. C'est la seule qu'on publie.
 - Mode d'emploi pour les autres (en anglais, avec les réglages PATCH, APP_ID, KEYSTORE…) : `android/README.md`.
@@ -35,6 +38,14 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
 - `bash android/construire.sh prive` → `…-PRIVE.apk` : le jeu est dedans, donc une ROM complète. Jamais en ligne.
 - Une nouvelle version du jeu : changer `VERSION` dans le script et augmenter le numéro par défaut. Les instants
   sauvés portent le total de contrôle de la ROM : ils ne se rechargent pas dans une autre version, la partie, si.
+- Mises à jour (`jeu/maj.js`, Denis : « y'aura des mini updates ») : au démarrage, l'appli demande à GitHub la dernière
+  version publiée ; la pause la propose, on appuie deux fois, elle télécharge `gulls_of_life.bps` et le pose sur la ROM du
+  joueur. Pas d'APK à réinstaller, la partie suit, on peut revenir en arrière. Il suffit donc de publier une version avec
+  une étiquette `vX.Y.Z` et ce patch, sous ce nom. Les APK d'avant (v1.0.3) ne savent pas le faire : à réinstaller une fois.
+- La version privée part de sa propre ROM : lui faire son patch avec `python tools/make_patch.py depuis ANCIENNE.gbc` et
+  joindre `gulls_of_life_depuis_<CRC>.bps` à la version publiée. Garder la ROM mise dans chaque APK privée.
+- **À la prochaine version publiée** : les deux README disent encore « aucune autorisation, n'envoie rien » (vrai pour
+  l'APK v1.0.3) ; écrire qu'elle demande à GitHub s'il y a une nouvelle version, et rien d'autre.
 - `android/cle.jks` et `cle.txt` signent les mises à jour : hors git, à garder. Perdus, plus de mise à jour possible.
 - Pièges de binjgb : `_emulator_delete` efface la ROM (copie neuve à chaque allumage), et il faut `_file_data_delete`
   puis `_free` à chaque instant sauvé.

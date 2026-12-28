@@ -21,12 +21,17 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Collections;
 
 /** Gulls of Life : le jeu tourne dans une page embarquée (android/jeu). Ici, seulement ce que la page ne
     sait pas faire : le plein écran, ranger les sauvegardes, le petit « tic » sous le doigt, le bouton Retour. */
 public class Jeu extends Activity {
     static final String HOTE = "appassets.androidplatform.net", BASE = "https://" + HOTE + "/";
+    /** Les mises à jour : la dernière version publiée, et ses patchs. L'appli ne va nulle part ailleurs. */
+    static final String GITHUB = "https://api.github.com/repos/soaresden/ZeldaGullsOfLife/releases/latest",
+        PATCHS = "https://github.com/soaresden/ZeldaGullsOfLife/releases/download/";
     static final int FICHIER = 1;
     WebView web;
     ValueCallback<Uri[]> choix;
@@ -54,6 +59,7 @@ public class Jeu extends Activity {
                 Uri u = r.getUrl();
                 if (!HOTE.equals(u.getHost())) return null;
                 String p = u.getPath() == null || u.getPath().length() < 2 ? "index.html" : u.getPath().substring(1);
+                if (p.startsWith("maj/")) return telecharger(p.substring(4));
                 try {
                     String t = type(p);
                     return new WebResourceResponse(t, t.startsWith("text/") ? "utf-8" : null, getAssets().open("jeu/" + p));
@@ -89,6 +95,23 @@ public class Jeu extends Activity {
             });
         web.loadUrl(BASE + "index.html");
         web.requestFocus();
+    }
+
+    /** maj/derniere : ce que GitHub dit de la dernière version ; maj/v1.0.4/nom.bps : un de ses patchs. (Appelé hors
+        du fil de l'écran : on a le droit d'attendre le réseau. La page vérifie le patch avant de s'en servir.) */
+    static WebResourceResponse telecharger(String quoi) {
+        String u = quoi.equals("derniere") ? GITHUB : quoi.matches("v[0-9.]{1,12}/[a-z0-9_]{1,40}\\.bps") ? PATCHS + quoi : null;
+        try {
+            if (u == null) throw new IOException(quoi);
+            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(15000);
+            c.setRequestProperty("User-Agent", "GullsOfLife");       // (sinon, le modèle du téléphone)
+            if (c.getResponseCode() != 200) { c.disconnect(); throw new IOException(quoi); }
+            return new WebResourceResponse("application/octet-stream", null, c.getInputStream());
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Absent", Collections.<String, String>emptyMap(), null);
+        }
     }
 
     static String type(String p) {

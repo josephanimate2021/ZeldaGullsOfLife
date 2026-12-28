@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.soaresden.gullsoflife">
-    <!-- Aucune permission : l'appli ne va pas sur Internet et ne lit rien sur le téléphone. -->
+    <!-- Internet sert à une seule chose : demander à GitHub s'il y a un nouveau patch (Jeu.java, GITHUB). L'appli ne
+         lit rien sur le téléphone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application android:label="Gulls of Life" android:icon="@mipmap/icone" android:theme="@style/Jeu"
         android:allowBackup="true" android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
