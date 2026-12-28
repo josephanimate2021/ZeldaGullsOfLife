@@ -65,6 +65,21 @@ anglais).
 | **Select** maintenu | Marine a son mot à dire |
 | **A** devant un lit | dormir |
 
+### Sur un téléphone Android
+
+![L'appli Android, en portrait et en paysage](docs/shots/appli_android.png)
+
+**[▶ Télécharger l'appli Android](https://github.com/soaresden/ZeldaGullsOfLife/releases/download/v1.0.3/GullsOfLife-v1.0.3-android.apk)** (Android 8 ou plus récent, sans la ROM)
+
+1. Installer l'appli. Android demande d'autoriser l'installation, comme pour toute appli hors du Play Store.
+2. Choisir sa propre ROM *Oracle of Ages* version **USA**, en `.gbc` ou en `.zip` : l'appli applique le patch toute seule, et s'en souvient.
+3. Jouer ! La partie reprend là où on s'est arrêté, et la mouette ouvre le menu : quatre places pour sauver n'importe où.
+
+L'appli ne demande aucune autorisation et n'envoie rien. L'émulateur est
+[binjgb](https://github.com/binji/binjgb), de Ben Smith (licence MIT) ; le code est dans [`android/`](android).
+
+### Sur ordinateur ou sur console
+
 <details>
 <summary><b>Comment appliquer le patch</b></summary>
 

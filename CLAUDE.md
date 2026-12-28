@@ -25,6 +25,19 @@ Ne pas dévoiler le twist de l'histoire à Denis : il veut le découvrir en joua
   refuse les clés : /userdata est en exFAT). **Seulement quand Denis le demande** (« va piocher »,
   « envoie le zip ») : pas de tâche automatique, il l'a refusé.
 
+## L'appli Android (`android/`)
+
+- Une page web (`jeu/`) dans une coquille Java sans aucune permission ; l'émulateur est binjgb (wasm, MIT).
+- `bash android/construire.sh public` → `out/livraisons/GullsOfLife-v1.0.3-android.apk` : sans ROM, elle demande
+  Oracle of Ages (USA) et applique `gulls_of_life.bps`. C'est la seule qu'on publie.
+- `bash android/construire.sh prive` → `…-PRIVE.apk` : le jeu est dedans, donc une ROM complète. Jamais en ligne.
+- Une nouvelle version du jeu : changer `VERSION` dans le script et augmenter le numéro par défaut. Les instants
+  sauvés portent le total de contrôle de la ROM : ils ne se rechargent pas dans une autre version, la partie, si.
+- `android/cle.jks` et `cle.txt` signent les mises à jour : hors git, à garder. Perdus, plus de mise à jour possible.
+- Pièges de binjgb : `_emulator_delete` efface la ROM (copie neuve à chaque allumage), et il faut `_file_data_delete`
+  puis `_free` à chaque instant sauvé.
+- Les textes ont deux langues : `data-en` dans la page, `dit('français', 'English')` dans le code.
+
 ## Menu de test caché (pour tester les niveaux sans tout rejouer)
 - Dans le jeu : à l'écran titre, **TENIR HAUT 5 secondes** (petit son de secret), puis Start et un
   fichier (ou NEW GAME). La partie commence dans une pièce vide (3:9f, copie de l'auberge :

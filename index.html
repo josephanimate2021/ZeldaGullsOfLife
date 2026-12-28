@@ -130,9 +130,12 @@
   .play:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
   .play small { display: block; font: 600 13px var(--pix); letter-spacing: .08em; opacity: .75; }
   header .play { margin-top: 22px; }
+  .play.android { background: #a9e6b8; margin-top: 14px; }
+  .play.android:hover { background: #c9f3d3; }
   .gbc.hero { width: min(400px, 100%); margin: 22px auto 0; }
   .gbc.hero figcaption { justify-content: center; }
   .shot { display: block; width: min(320px, 100%); margin-top: 16px; border: 3px solid var(--ink); border-radius: 6px; image-rendering: pixelated; box-shadow: 0 4px 0 var(--ink); cursor: zoom-in; }
+  .card details .shot { width: 100%; margin-top: 10px; padding: 8px; background: #16304a; image-rendering: auto; }
   /* les promesses du jeu : pastilles dans l'en-tête, cartes « Ce qui vous attend » */
   .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px auto 0; padding: 0; list-style: none; max-width: 640px; }
   .tags li { font: 600 15px var(--pix); color: var(--ink); background: #ffe08a; border: 3px solid var(--ink); border-radius: 999px; padding: 2px 12px; box-shadow: 0 3px 0 var(--ink); }
@@ -383,6 +386,7 @@
     </div>
     <div class="card">
       <a class="play" href="https://github.com/soaresden/ZeldaGullsOfLife/releases/latest" data-en="▶ Download the patch&lt;small&gt;v1.0.3 · the full game&lt;/small&gt;">▶ Télécharger le patch<small>v1.0.3 · le jeu complet</small></a>
+      <a class="play android" href="https://github.com/soaresden/ZeldaGullsOfLife/releases/download/v1.0.3/GullsOfLife-v1.0.3-android.apk" data-en="▶ Android app&lt;small&gt;to play on your phone · no ROM included&lt;/small&gt;">▶ Appli Android<small>pour jouer sur son téléphone · sans la ROM</small></a>
       <ul class="keys">
         <li><b data-en="Select">Select</b><span data-en="the map">la carte</span></li>
         <li><b data-en="Hold Select">Select maintenu</b><span data-en="Marin has something to say">Marine a son mot à dire</span></li>
@@ -396,6 +400,15 @@
           <li data-en="Apply the patch with a BPS patcher, for example &lt;a href=&quot;https://www.marcrobledo.com/RomPatcher.js/&quot;&gt;Rom Patcher JS&lt;/a&gt; online.">Appliquer le patch avec un outil BPS, par exemple <a href="https://www.marcrobledo.com/RomPatcher.js/">Rom Patcher JS</a> en ligne.</li>
           <li data-en="Play the result (CRC32 &lt;code&gt;e654822a&lt;/code&gt;, or &lt;code&gt;56e2568f&lt;/code&gt; with the bottom bar) in any Game Boy Color emulator.">Jouer le fichier obtenu (CRC32 <code>e654822a</code>, ou <code>56e2568f</code> avec la barre en bas) dans n'importe quel émulateur Game Boy Color.</li>
           <li data-en="&lt;b&gt;Coming from the demo?&lt;/b&gt; Start a new game: an old save can get stuck."><b>Vous aviez la démo ?</b> Commencez une nouvelle partie : une ancienne sauvegarde peut rester bloquée.</li>
+        </ol>
+      </details>
+      <details>
+        <summary data-en="Play on an Android phone">Jouer sur un téléphone Android</summary>
+        <img class="shot" src="docs/shots/appli_android.png" alt="L'appli Android, en portrait et en paysage : une croix en bois flotté, une fleur pour A, un coquillage pour B" data-en-alt="The Android app, in portrait and landscape: a driftwood d-pad, a flower for A, a shell for B" loading="lazy">
+        <ol class="steps">
+          <li data-en="Download the &lt;a href=&quot;https://github.com/soaresden/ZeldaGullsOfLife/releases/download/v1.0.3/GullsOfLife-v1.0.3-android.apk&quot;&gt;Android app&lt;/a&gt; on the phone and install it (Android 8 or later). Android asks you to allow the installation, as for any app outside the Play Store.">Télécharger l'<a href="https://github.com/soaresden/ZeldaGullsOfLife/releases/download/v1.0.3/GullsOfLife-v1.0.3-android.apk">appli Android</a> sur le téléphone et l'installer (Android 8 ou plus récent). Android demande d'autoriser l'installation, comme pour toute appli hors du Play Store.</li>
+          <li data-en="Pick your own &lt;i&gt;Oracle of Ages&lt;/i&gt; ROM, &lt;b&gt;USA&lt;/b&gt; version, as &lt;code&gt;.gbc&lt;/code&gt; or &lt;code&gt;.zip&lt;/code&gt;: the app applies the patch by itself, and remembers it.">Choisir sa propre ROM <i>Oracle of Ages</i>, version <b>USA</b>, en <code>.gbc</code> ou en <code>.zip</code> : l'appli applique le patch toute seule, et s'en souvient.</li>
+          <li data-en="Play! The game picks up right where you stopped, and the seagull opens the menu: four slots to save anywhere.">Jouer ! La partie reprend là où on s'est arrêté, et la mouette ouvre le menu : quatre places pour sauver n'importe où.</li>
         </ol>
       </details>
       <details>

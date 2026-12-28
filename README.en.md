@@ -63,6 +63,21 @@ beach, and the save remembers it (only the very first start is in English).
 | Hold **Select** | Marin has something to say |
 | **A** by a bed | sleep |
 
+### On an Android phone
+
+![The Android app, in portrait and landscape](docs/shots/appli_android.png)
+
+**[▶ Download the Android app](https://github.com/soaresden/ZeldaGullsOfLife/releases/download/v1.0.3/GullsOfLife-v1.0.3-android.apk)** (Android 8 or later, no ROM included)
+
+1. Install the app. Android asks you to allow the installation, as for any app outside the Play Store.
+2. Pick your own *Oracle of Ages* ROM, **USA** version, as `.gbc` or `.zip`: the app applies the patch by itself, and remembers it.
+3. Play! The game picks up right where you stopped, and the seagull opens the menu: four slots to save anywhere.
+
+The app asks for no permission and sends nothing. The emulator is
+[binjgb](https://github.com/binji/binjgb), by Ben Smith (MIT license); the code is in [`android/`](android).
+
+### On a computer or a console
+
 <details>
 <summary><b>How to apply the patch</b></summary>
 
