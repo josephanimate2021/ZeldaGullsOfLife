@@ -163,7 +163,7 @@ def draw():
 
     # En bas à droite, en petites lettres (police 3x5 dessinée ici) : la version et l'auteur.
     # v1.0/N : on reste en 1.0 jusqu'à la fin du jeu, N = nombre de niveaux jouables.
-    for i, line in enumerate((VERSION, 'BY SOARESDEN 2026')):
+    for i, line in enumerate((VERSION, 'RANDO')):
         width = sum(len(TINY[c][0]) + 1 for c in line) - 1
         x, y = W - 3 - width, H - 15 + i * 7
         for c in line:
