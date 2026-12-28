@@ -19,6 +19,7 @@ LADX-Disassembly-main/
 # L’appli Android : la clé de signature et la version avec le jeu dedans restent sur ce PC
 android/cle.jks
 android/cle.txt
+android/keystore.properties
 *.apk
 android/jeu/gulls.bps
 android/jeu/jeu.gbc
