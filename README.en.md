@@ -1,6 +1,6 @@
 🇫🇷 [Version française](README.md)
 
-**▶ [The game's page](https://soaresden.github.io/ZeldaGullsOfLife/)**
+**▶ [The game's page](https://github.com/josephanimate2021/ZeldaGullsOfLife/tree/code_archive)**
 
 # The Legend of Zelda: Gulls of Life
 
@@ -50,7 +50,7 @@ music. And a seagull who has plenty to say.
 
 ## Play
 
-**[▶ Play: version 1.0.4, the full game](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest)**
+**[▶ Play: version 1.0.4, the full game](https://josephanimate2021.github.io/gulls-of-life-randomizer/romhack_builds/1.0.4/ages.bps)**
 (eight islands, eight temples, two hidden dungeons): a patch to apply to your own
 *The Legend of Zelda: Oracle of Ages* (USA) ROM. No ROM is provided.
 
@@ -67,7 +67,7 @@ beach, and the save remembers it (only the very first start is in English).
 
 ![The Android app, in portrait and landscape](docs/shots/appli_android.png)
 
-**[▶ Download the Android app](https://github.com/soaresden/ZeldaGullsOfLife/releases/download/v1.0.4/GullsOfLife-v1.0.4-android.apk)** (Android 8 or later, no ROM included)
+**[▶ Download the Android app](https://josephanimate2021.github.io/gulls-of-life-randomizer/romhack_builds/1.0.4/base.apk)** (Android 8 or later, no ROM included)
 
 1. Install the app. Android asks you to allow the installation, as for any app outside the Play Store.
 2. Pick your own *Oracle of Ages* ROM, **USA** version, as `.gbc` or `.zip`: the app applies the patch by itself, and remembers it.
@@ -82,7 +82,7 @@ offers it in its menu, and downloads it if you want. The emulator is
 <details>
 <summary><b>How to apply the patch</b></summary>
 
-1. Download **one** of the two patches of [version 1.0.4](https://github.com/soaresden/ZeldaGullsOfLife/releases/latest):
+1. Download **one** of the two patches of [version 1.0.4](https://josephanimate2021.github.io/gulls-of-life-randomizer/romhack_builds/1.0.4/base.apk):
    `gulls_of_life.bps` (hearts at the top, as in *Ages*) or
    `gulls_of_life_bottom_bar.bps` (hearts at the bottom, as in *Link's Awakening*).
 2. Have your own *Oracle of Ages* ROM, **USA** version (CRC32 `3800a387`).
@@ -141,7 +141,7 @@ the Real World / Dream World switch.
 
 | What | Where |
 | --- | --- |
-| Code, scripts, data | [`hack/gulls-of-life`](https://github.com/soaresden/oracles-disasm/tree/hack/gulls-of-life) branch of the fork (additions tagged `BALLADE`): `scripts/ages/ballade.s`, `object_code/ages/interactions/marine.s` |
+| Code, scripts, data | [`hack/gulls-of-life`](https://github.com/josephanimate2021/gifts-of-kinomi-ap-randomizer/tree/gulls_of_life_code_archive) branch of the fork (additions tagged `BALLADE`): `scripts/ages/ballade.s`, `object_code/ages/interactions/marine.s` |
 | Dialogue | `story/textes.yaml` in plain French, `story/textes.en.yaml` in English; `tools/make_text.py` adds it to the game, `tools/check_text.py` checks line width (16 characters) |
 | Sprites | Text drawings in `art/`; `tools/make_sprites.py` converts them |
 | Opening film | `code/ages/cutscenes/film.s` (fork); background and sprites made by `tools/make_film.py` (sky and clouds, sun, sea, log, Link poses taken from the game, Marin's face); `tools/preview_film.py` previews it without building |
